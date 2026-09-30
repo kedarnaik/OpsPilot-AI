@@ -8,6 +8,7 @@ public class WarehouseOpsDbContext(DbContextOptions<WarehouseOpsDbContext> optio
     public DbSet<Equipment> Equipment => Set<Equipment>();
     public DbSet<TransportTask> TransportTasks => Set<TransportTask>();
     public DbSet<TelemetryEvent> TelemetryEvents => Set<TelemetryEvent>();
+    public DbSet<AnomalyEvent> AnomalyEvents => Set<AnomalyEvent>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -34,6 +35,22 @@ public class WarehouseOpsDbContext(DbContextOptions<WarehouseOpsDbContext> optio
             t.HasOne(x => x.Equipment).WithMany().HasForeignKey(x => x.EquipmentId).OnDelete(DeleteBehavior.Restrict);
             t.HasIndex(x => new { x.EquipmentId, x.MetricName, x.TimestampUtc });
             t.HasIndex(x => x.TimestampUtc);
+        });
+
+        b.Entity<AnomalyEvent>(a =>
+        {
+            a.ToTable("anomaly_event");
+            a.HasKey(x => x.Id);
+            a.Property(x => x.DetectionMethod).HasMaxLength(32).IsRequired();
+            a.Property(x => x.MetricName).HasMaxLength(64).IsRequired();
+            a.Property(x => x.Severity).HasMaxLength(16).IsRequired();
+            a.Property(x => x.Explanation).HasMaxLength(500).IsRequired();
+            a.Property(x => x.ObservedValue).HasPrecision(12, 3);
+            a.Property(x => x.BaselineValue).HasPrecision(12, 3);
+            a.HasOne(x => x.Equipment).WithMany().HasForeignKey(x => x.EquipmentId).OnDelete(DeleteBehavior.Restrict);
+            a.HasOne(x => x.TelemetryEvent).WithMany().HasForeignKey(x => x.TelemetryEventId).OnDelete(DeleteBehavior.SetNull);
+            a.HasIndex(x => new { x.EquipmentId, x.DetectedAtUtc });
+            a.HasIndex(x => new { x.EquipmentId, x.MetricName, x.DetectionMethod, x.DetectedAtUtc });
         });
 
         b.Entity<TransportTask>(t =>

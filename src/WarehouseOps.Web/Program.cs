@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using WarehouseOps.Web.Anomalies;
 using WarehouseOps.Web.Dashboard;
 using WarehouseOps.Web.Data;
 using WarehouseOps.Web.Telemetry;
@@ -23,6 +24,15 @@ builder.Services.AddSingleton<ScenarioState>();
 builder.Services.AddScoped<TelemetryIngestService>();
 builder.Services.AddScoped<DashboardService>();
 builder.Services.AddHostedService<TelemetryGeneratorService>();
+builder.Services.Configure<AnomalyOptions>(builder.Configuration.GetSection(AnomalyOptions.Section));
+builder.Services.AddSingleton<AnomalyStatusStore>();
+builder.Services.AddScoped<AnomalyEvaluationService>();
+builder.Services.AddHttpClient<AnomalyClient>((sp, c) =>
+{
+    var o = sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<AnomalyOptions>>().Value;
+    c.BaseAddress = new Uri(o.ServiceUrl.TrimEnd('/') + "/");
+    c.Timeout = TimeSpan.FromSeconds(o.TimeoutSeconds);
+});
 
 var connectionString = builder.Configuration.GetConnectionString("Default")
     ?? throw new InvalidOperationException(

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using WarehouseOps.Web.Anomalies;
 using WarehouseOps.Web.Data;
 
 namespace WarehouseOps.Web.Telemetry;
@@ -63,6 +64,14 @@ public class TelemetryGeneratorService(
                     .ExecuteUpdateAsync(s => s.SetProperty(e => e.OperationalStatus, status), ct);
             }
             await db.SaveChangesAsync(ct);
+
+            // Detection runs after telemetry is safely stored. If the detector is down, skip the rest of this tick.
+            var evaluator = scope.ServiceProvider.GetRequiredService<AnomalyEvaluationService>();
+            foreach (var a in assets)
+            {
+                var outcome = await evaluator.EvaluateLatestAsync(a.Id, a.ExternalReference, ct);
+                if (!outcome.DetectorAvailable) break;
+            }
 
             if (now - _lastPrune > TimeSpan.FromHours(1))
             {

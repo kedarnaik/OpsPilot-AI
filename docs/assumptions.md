@@ -18,3 +18,11 @@
 - "Completed orders" counts FINISHED orders reported by the transport source (not restricted to today because the demo adapter has no timestamps).
 - Bootstrap 5.3.3 and Chart.js 4.4.4 are vendored under `wwwroot/lib` (downloaded once from jsDelivr) so the demo works offline.
 - Transport tasks are read live from the adapter; the `transport_task` table is not populated yet.
+
+## Day 3 assumptions
+- Anomaly limits (70/85 C, 0.5/1.0 vibration, 180/300 s, 3/6 stops, battery 15/8 %) are simulation assumptions; see docs/anomaly-detection.md.
+- The API returns a list of results per reading (adapted from the single-result illustration in the brief).
+- Only the last 5 minutes of history are sent to the detector, so a restart never compares against stale data.
+- `POST /api/telemetry` evaluates the newest stored reading of that asset, which is the posted reading unless a newer one arrived in between (e.g. from the generator).
+- `anomaly_event` stores the compared threshold or rolling mean in `BaselineValue`; the z-score appears only in the explanation text.
+- The Python service binds to 127.0.0.1:8000; the default URL in the app is `http://127.0.0.1:8000` (`Anomaly__ServiceUrl` to override).

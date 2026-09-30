@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using WarehouseOps.Web.Anomalies;
 using WarehouseOps.Web.Dashboard;
 using WarehouseOps.Web.Data;
 using WarehouseOps.Web.Telemetry;
@@ -32,13 +33,23 @@ public class TransportController(ITransportSystemAdapter transport) : Controller
 }
 
 [ApiController]
-public class TelemetryController(TelemetryIngestService ingest, WarehouseOpsDbContext db, TimeProvider clock) : ControllerBase
+public class TelemetryController(TelemetryIngestService ingest, AnomalyEvaluationService anomalies, WarehouseOpsDbContext db, TimeProvider clock) : ControllerBase
 {
     [HttpPost("api/telemetry")]
     public async Task<IActionResult> Ingest([FromBody] TelemetryReading? reading, CancellationToken ct)
     {
         var result = await ingest.IngestAsync(reading, ct);
-        if (result.Success) return Accepted(new { rowsStored = result.RowsStored });
+        if (result.Success)
+        {
+            // Telemetry is stored first; detection failure never fails ingestion.
+            var eq = await db.Equipment.AsNoTracking().Where(e => e.ExternalReference == reading!.EquipmentId).Select(e => e.Id).FirstAsync(ct);
+            var outcome = await anomalies.EvaluateLatestAsync(eq, reading!.EquipmentId!, ct);
+            return Accepted(new
+            {
+                rowsStored = result.RowsStored,
+                anomalyDetection = new { available = outcome.DetectorAvailable, anomaliesFound = outcome.Response?.Results.Count, persisted = outcome.Persisted }
+            });
+        }
         return StatusCode(result.StatusCode ?? 400, new ValidationProblemDetails(new Dictionary<string, string[]> { ["telemetry"] = result.Errors.ToArray() })
         { Status = result.StatusCode ?? 400, Title = "Telemetry rejected." });
     }

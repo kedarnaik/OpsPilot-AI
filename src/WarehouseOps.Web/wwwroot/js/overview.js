@@ -62,6 +62,16 @@ function renderMap(s) {
   else un.textContent = unplaced.length ? 'Position unknown: ' + unplaced.map(v => v.equipmentId).join(', ') : '';
 }
 
+function anomalyCell(v) {
+  const td = el('td');
+  if (v.anomalyStatus === 'Unavailable') { td.append(el('span', 'badge text-bg-secondary', 'Unavailable')); return td; }
+  if (v.anomalyStatus === 'None') { td.append(el('span', 'badge text-bg-success', 'None')); return td; }
+  const b = el('span', 'badge ' + (v.anomalyStatus === 'CRITICAL' ? 'text-bg-danger' : 'text-bg-warning'), v.anomalyStatus + ' x' + v.activeAnomalies.length);
+  b.title = v.activeAnomalies.map(a => a.metric + ' (' + a.method + ')').join(', ');
+  td.append(b);
+  return td;
+}
+
 function renderTable(s) {
   const body = document.querySelector('#equipTable tbody');
   body.replaceChildren();
@@ -71,7 +81,7 @@ function renderTable(s) {
     const tel = el('td', '', v.lastTelemetryUtc ? fmtTime(v.lastTelemetryUtc) : 'No data');
     if (v.isStale) tel.append(' ', el('span', 'badge text-bg-danger', 'STALE'));
     tr.append(el('td', '', v.equipmentId), el('td', '', v.name), st, tel,
-      el('td', 'text-muted', 'n/a (Day 3)'), el('td', '', v.assignedOrder || '–'), el('td', 'small', v.telemetrySourceLabel));
+      anomalyCell(v), el('td', '', v.assignedOrder || '–'), el('td', 'small', v.telemetrySourceLabel));
     tr.addEventListener('click', () => select(v.equipmentId));
     body.append(tr);
   }
@@ -86,7 +96,7 @@ function renderSelected(s) {
   const rows = [
     ['Equipment', v.equipmentId + ' – ' + v.name], ['Status', v.operationalStatus + (v.isStale ? ' (telemetry STALE)' : '')],
     ['Telemetry source', v.telemetrySourceLabel], ['Last telemetry', v.lastTelemetryUtc ? fmtTime(v.lastTelemetryUtc) + ' (' + v.ageSeconds + ' s ago)' : 'None received'],
-    ['Simulation scenario', v.scenario], ['Position (' + (v.transportSource || 'transport') + ')', v.position || 'Unknown'],
+    ['Anomaly status', v.anomalyStatus + (v.activeAnomalies.length ? ': ' + v.activeAnomalies.map(a => a.metric).join(', ') : '')], ['Simulation scenario', v.scenario], ['Position (' + (v.transportSource || 'transport') + ')', v.position || 'Unknown'],
     ['Vehicle state', v.vehicleState || 'Unavailable'], ['Assigned task', v.assignedOrder || 'None']
   ];
   const dl = el('dl', 'row mb-2');

@@ -22,6 +22,62 @@ namespace WarehouseOps.Web.Data.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("WarehouseOps.Web.Domain.AnomalyEvent", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<decimal?>("BaselineValue")
+                        .HasPrecision(12, 3)
+                        .HasColumnType("numeric(12,3)");
+
+                    b.Property<DateTime>("DetectedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DetectionMethod")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<int>("EquipmentId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Explanation")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("MetricName")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<decimal>("ObservedValue")
+                        .HasPrecision(12, 3)
+                        .HasColumnType("numeric(12,3)");
+
+                    b.Property<string>("Severity")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<long?>("TelemetryEventId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TelemetryEventId");
+
+                    b.HasIndex("EquipmentId", "DetectedAtUtc");
+
+                    b.HasIndex("EquipmentId", "MetricName", "DetectionMethod", "DetectedAtUtc");
+
+                    b.ToTable("anomaly_event", (string)null);
+                });
+
             modelBuilder.Entity("WarehouseOps.Web.Domain.Equipment", b =>
                 {
                     b.Property<int>("Id")
@@ -150,6 +206,24 @@ namespace WarehouseOps.Web.Data.Migrations
                     b.HasIndex("Status");
 
                     b.ToTable("transport_task", (string)null);
+                });
+
+            modelBuilder.Entity("WarehouseOps.Web.Domain.AnomalyEvent", b =>
+                {
+                    b.HasOne("WarehouseOps.Web.Domain.Equipment", "Equipment")
+                        .WithMany()
+                        .HasForeignKey("EquipmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("WarehouseOps.Web.Domain.TelemetryEvent", "TelemetryEvent")
+                        .WithMany()
+                        .HasForeignKey("TelemetryEventId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Equipment");
+
+                    b.Navigation("TelemetryEvent");
                 });
 
             modelBuilder.Entity("WarehouseOps.Web.Domain.TelemetryEvent", b =>

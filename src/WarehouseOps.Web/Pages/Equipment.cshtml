@@ -13,7 +13,7 @@
         </div>
     </div>
     <div class="ms-auto text-end small">
-        <div>Status: <span id="statusBadge" class="badge text-bg-secondary">–</span> <span id="anomalyBadge" class="badge text-bg-secondary">Anomaly detection: Day 3</span></div>
+        <div>Status: <span id="statusBadge" class="badge text-bg-secondary">–</span> Anomaly: <span id="anomalyBadge" class="badge text-bg-secondary">–</span></div>
         <div>Source: <span id="sourceBadge" class="badge text-bg-secondary">–</span> · Last updated: <span id="lastUpdated">–</span> <span id="staleBadge" class="badge text-bg-danger d-none">STALE</span></div>
     </div>
 </div>
@@ -26,5 +26,12 @@
     <div class="col-12 col-lg-6"><div class="panel"><div class="panel-title">Battery (%)</div><canvas id="chartBattery" height="140"></canvas></div></div>
     <div class="col-12 col-lg-6"><div class="panel"><div class="panel-title">Task duration (s)</div><canvas id="chartDuration" height="140"></canvas></div></div>
     <div class="col-12 col-lg-6"><div class="panel"><div class="panel-title">Vibration index (synthetic units)</div><canvas id="chartVibration" height="140"></canvas></div></div>
+</div>
+<div class="panel mt-3">
+    <div class="panel-title">Recent anomalies (last 60 min) <span class="small text-muted">rule-based, simulation thresholds</span></div>
+    <div class="table-responsive"><table class="table table-sm mb-0" id="anomTable">
+        <thead><tr><th>Detected</th><th>Severity</th><th>Metric</th><th>Method</th><th>Observed</th><th>Threshold / baseline</th><th>Explanation</th><th>Evidence</th></tr></thead>
+        <tbody></tbody></table></div>
+    <div id="anomEmpty" class="small text-muted d-none">No anomalies recorded for this equipment in the last 60 minutes.</div>
 </div>
 @section Scripts { <script src="~/js/equipment.js"></script> }

@@ -28,6 +28,22 @@ function chartFor(m) {
 
 function setBadge(id, text, cls) { const b = document.getElementById(id); b.textContent = text; b.className = 'badge ' + cls; }
 
+async function refreshAnomalies(id) {
+  const [sum, list] = await Promise.all([api('/api/dashboard/summary'), api('/api/anomalies?minutes=60&limit=20&equipmentId=' + encodeURIComponent(id))]);
+  const v = sum.vehicles.find(x => x.equipmentId === id);
+  const st = v ? v.anomalyStatus : 'Unavailable';
+  setBadge('anomalyBadge', st === 'None' ? 'None' : st, { None: 'text-bg-success', WARNING: 'text-bg-warning', CRITICAL: 'text-bg-danger' }[st] || 'text-bg-secondary');
+  const body = document.querySelector('#anomTable tbody'); body.replaceChildren();
+  document.getElementById('anomEmpty').classList.toggle('d-none', list.items.length > 0);
+  for (const a of list.items) {
+    const tr = el('tr');
+    tr.append(el('td', '', fmtTime(a.detectedAtUtc)), el('td', a.severity === 'CRITICAL' ? 'st-fault' : 'st-warning', a.severity), el('td', '', a.metric),
+      el('td', '', a.method), el('td', '', String(a.observedValue)), el('td', '', a.baselineOrThreshold === null ? '–' : String(a.baselineOrThreshold)),
+      el('td', 'small', a.explanation), el('td', 'small', a.telemetryEventId ? 'telemetry #' + a.telemetryEventId : '–'));
+    body.append(tr);
+  }
+}
+
 async function refresh() {
   const id = select.value;
   if (!id) return;
@@ -41,6 +57,8 @@ async function refresh() {
     const cur = (await api('/api/demo/scenarios')).current[id];
     document.getElementById('scenarioSelect').value = cur || 'Normal';
   }
+
+  await refreshAnomalies(id);
 
   const stCls = { normal: 'text-bg-success', warning: 'text-bg-warning', fault: 'text-bg-danger' }[statusClass(latest.operationalStatus)] || 'text-bg-secondary';
   setBadge('statusBadge', latest.operationalStatus, stCls);

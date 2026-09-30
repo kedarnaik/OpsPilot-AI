@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using WarehouseOps.Web.Anomalies;
 using WarehouseOps.Web.Data;
 using WarehouseOps.Web.Telemetry;
 using WarehouseOps.Web.Transport;
@@ -13,23 +14,26 @@ public record Kpis(int TotalEquipment, int ActiveEquipment, int? ActiveTransport
 
 public record VehicleView(string EquipmentId, string Name, string OperationalStatus, DateTime? LastTelemetryUtc,
     double? AgeSeconds, bool IsStale, string TelemetrySource, string TelemetrySourceLabel, string Scenario,
-    string? Position, string? VehicleState, string? AssignedOrder, string? TransportSource);
+    string? Position, string? VehicleState, string? AssignedOrder, string? TransportSource,
+    string AnomalyStatus, IReadOnlyList<ActiveAnomaly> ActiveAnomalies);
 
 public record OrderView(string OrderId, string? Vehicle, string State, string Bucket, string Source);
 
-public record SummaryResponse(DateTime GeneratedAtUtc, TransportInfo Transport, Kpis Kpis, TaskCounts? TransportTasks,
+public record DetectorInfo(bool Healthy, DateTime? LastSuccessUtc, string? LastError);
+
+public record SummaryResponse(DateTime GeneratedAtUtc, TransportInfo Transport, DetectorInfo Detector, Kpis Kpis, TaskCounts? TransportTasks,
     IReadOnlyList<VehicleView> Vehicles, IReadOnlyList<WarehouseLocation> Locations, IReadOnlyList<OrderView> Orders,
     IReadOnlyList<string> Notes);
 
 public class DashboardService(WarehouseOpsDbContext db, ITransportSystemAdapter transport, ScenarioState scenarios,
-    TimeProvider clock, ILogger<DashboardService> log)
+    AnomalyStatusStore anomalies, TimeProvider clock, ILogger<DashboardService> log)
 {
     private static readonly TimeSpan LookBack = TimeSpan.FromHours(1);
 
     public async Task<SummaryResponse> GetSummaryAsync(CancellationToken ct)
     {
         var now = clock.GetUtcNow();
-        var notes = new List<string> { "Incidents and anomalies arrive in later milestones and are shown as Unavailable." };
+        var notes = new List<string> { "Incidents arrive in a later milestone and are shown as Unavailable." };
 
         var equipment = await db.Equipment.AsNoTracking().OrderBy(e => e.ExternalReference).ToListAsync(ct);
         var since = now.UtcDateTime - LookBack;
@@ -67,17 +71,22 @@ public class DashboardService(WarehouseOpsDbContext db, ITransportSystemAdapter 
                 lastTs is null ? null : Math.Round((now.UtcDateTime - lastTs.Value).TotalSeconds, 1),
                 DashboardAggregator.IsStale(lastTs, now), e.TelemetrySource,
                 DataSourceClassifier.Classify(e.TelemetrySource).Label, scenarios.Get(e.ExternalReference).ToString(),
-                v?.Position, v?.State, order?.OrderId, order?.Source ?? v?.Source);
+                v?.Position, v?.State, order?.OrderId, order?.Source ?? v?.Source,
+                anomalies.StatusFor(e.ExternalReference, now.UtcDateTime, DashboardAggregator.StaleAfter),
+                anomalies.ActiveFor(e.ExternalReference, now.UtcDateTime, DashboardAggregator.StaleAfter));
         }).ToList();
+
+        var anomalyCount = await db.AnomalyEvents.CountAsync(a => a.DetectedAtUtc > since, ct);
+        if (!anomalies.DetectorHealthy) notes.Add("Anomaly detection service is not responding; anomaly status shows Unavailable.");
 
         var counts = transportOk ? DashboardAggregator.Count(orders) : null;
         var kpis = new Kpis(equipment.Count,
             DashboardAggregator.CountActive(views.Select(v => (v.OperationalStatus, v.LastTelemetryUtc)), now),
-            counts?.Active, counts?.Completed, null, null);
+            counts?.Active, counts?.Completed, null, anomalyCount);
 
         return new SummaryResponse(now.UtcDateTime,
             new TransportInfo(status.Mode.ToString().ToUpperInvariant(), status.Label, transportOk, status.Detail),
-            kpis, counts, views, transport.Locations,
+            new DetectorInfo(anomalies.DetectorHealthy, anomalies.LastSuccessUtc, anomalies.LastError), kpis, counts, views, transport.Locations,
             orders.Select(o => new OrderView(o.OrderId, o.Vehicle, o.State, DashboardAggregator.Classify(o.State).ToString(), o.Source)).ToList(),
             notes);
     }
