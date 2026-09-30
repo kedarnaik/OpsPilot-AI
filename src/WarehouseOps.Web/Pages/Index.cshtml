@@ -1,0 +1,52 @@
+@page "/"
+@{ ViewData["Title"] = "Overview"; ViewData["Nav"] = "overview"; }
+
+<div id="notes" class="small text-warning mb-2"></div>
+
+<div class="row g-3 mb-3" id="kpis">
+    <div class="col-6 col-md-4 col-xl-2"><div class="kpi"><div class="kpi-label">Total equipment</div><div class="kpi-value" id="kpi-total">–</div></div></div>
+    <div class="col-6 col-md-4 col-xl-2"><div class="kpi"><div class="kpi-label">Active equipment</div><div class="kpi-value" id="kpi-active">–</div></div></div>
+    <div class="col-6 col-md-4 col-xl-2"><div class="kpi"><div class="kpi-label">Active transport orders</div><div class="kpi-value" id="kpi-orders">–</div></div></div>
+    <div class="col-6 col-md-4 col-xl-2"><div class="kpi"><div class="kpi-label">Completed orders</div><div class="kpi-value" id="kpi-completed">–</div></div></div>
+    <div class="col-6 col-md-4 col-xl-2"><div class="kpi"><div class="kpi-label">Active incidents</div><div class="kpi-value" id="kpi-incidents">–</div></div></div>
+    <div class="col-6 col-md-4 col-xl-2"><div class="kpi"><div class="kpi-label">Anomalies detected</div><div class="kpi-value" id="kpi-anomalies">–</div></div></div>
+</div>
+
+<div class="row g-3">
+    <div class="col-12 col-xl-8">
+        <div class="panel">
+            <div class="panel-title d-flex justify-content-between">
+                <span>Warehouse map <span id="mapLabel" class="badge text-bg-warning ms-2"></span></span>
+                <span class="small text-muted" id="updated">no data yet</span>
+            </div>
+            <svg id="map" viewBox="0 0 800 420" class="w-100" role="img" aria-label="Schematic warehouse map"></svg>
+            <div id="unplaced" class="small text-muted mt-1"></div>
+        </div>
+        <div class="panel mt-3">
+            <div class="panel-title">Equipment status</div>
+            <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0" id="equipTable">
+                <thead><tr><th>ID</th><th>Name</th><th>Status</th><th>Last telemetry</th><th>Anomaly</th><th>Transport task</th><th>Source</th></tr></thead>
+                <tbody></tbody>
+            </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-xl-4">
+        <div class="panel">
+            <div class="panel-title">Selected equipment</div>
+            <div id="selected" class="small text-muted">Click a vehicle on the map or a row in the table.</div>
+        </div>
+        <div class="panel mt-3">
+            <div class="panel-title">Transport tasks <span id="taskSource" class="badge text-bg-secondary ms-1"></span></div>
+            <div id="taskCounts" class="d-flex gap-2 flex-wrap mb-2"></div>
+            <table class="table table-sm mb-0" id="orderTable"><thead><tr><th>Order</th><th>Vehicle</th><th>State</th></tr></thead><tbody></tbody></table>
+        </div>
+        <div class="panel mt-3">
+            <div class="panel-title">Operational activity feed</div>
+            <div class="small text-muted">Not implemented yet: arrives with incident management (Day 4).</div>
+        </div>
+    </div>
+</div>
+
+@section Scripts { <script src="~/js/overview.js"></script> }

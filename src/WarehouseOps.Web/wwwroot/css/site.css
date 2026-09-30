@@ -1,0 +1,31 @@
+:root {
+  --bg: #0b1424; --panel: #121e33; --panel-border: #1f3050; --text: #e6edf7; --muted: #8fa3c0;
+  --accent: #3b82f6; --ok: #22c55e; --warn: #f59e0b; --crit: #ef4444;
+}
+html, body { background: var(--bg); color: var(--text); }
+.topnav { background: #0f1b31; border-bottom: 1px solid var(--panel-border); }
+.text-accent { color: var(--accent); }
+.text-muted { color: var(--muted) !important; }
+.nav-link { color: var(--muted); }
+.nav-link.active, .nav-link:hover { color: #fff; border-bottom: 2px solid var(--accent); }
+.panel, .kpi { background: var(--panel); border: 1px solid var(--panel-border); border-radius: 8px; padding: 12px 14px; }
+.panel-title { font-weight: 600; margin-bottom: 8px; }
+.kpi-label { color: var(--muted); font-size: .8rem; }
+.kpi-value { font-size: 1.7rem; font-weight: 700; }
+.kpi-value.unavail { font-size: 1rem; color: var(--muted); font-weight: 500; padding: .55rem 0; }
+.table { --bs-table-bg: transparent; }
+.st-normal { color: var(--ok); } .st-warning { color: var(--warn); } .st-fault, .st-offline { color: var(--crit); }
+.dot { display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; margin-right: .4rem; }
+.dot.normal { background: var(--ok); } .dot.warning { background: var(--warn); } .dot.fault, .dot.offline { background: var(--crit); }
+#map .area { fill: #16264a; stroke: #2b4275; stroke-width: 1.5; }
+#map .area-label { fill: var(--muted); font-size: 14px; }
+#map .veh { cursor: pointer; }
+#map .veh text { fill: #fff; font-size: 11px; text-anchor: middle; pointer-events: none; }
+#map .veh.selected circle { stroke: #fff; stroke-width: 3; }
+#map .veh.stale circle { stroke-dasharray: 3 3; opacity: .55; }
+tr.selrow { outline: 1px solid var(--accent); }
+tbody tr { cursor: pointer; }
+.readout { background: var(--panel); border: 1px solid var(--panel-border); border-radius: 8px; padding: 10px 12px; }
+.readout .v { font-size: 1.4rem; font-weight: 700; }
+.readout .l { color: var(--muted); font-size: .75rem; }
+@media (max-width: 991px) { .kpi-value { font-size: 1.4rem; } }

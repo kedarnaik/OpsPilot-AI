@@ -66,6 +66,48 @@ namespace WarehouseOps.Web.Data.Migrations
                     b.ToTable("equipment", (string)null);
                 });
 
+            modelBuilder.Entity("WarehouseOps.Web.Domain.TelemetryEvent", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("EquipmentId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("MetricName")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<decimal>("MetricValue")
+                        .HasPrecision(12, 3)
+                        .HasColumnType("numeric(12,3)");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime>("TimestampUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Unit")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TimestampUtc");
+
+                    b.HasIndex("EquipmentId", "MetricName", "TimestampUtc");
+
+                    b.ToTable("telemetry_event", (string)null);
+                });
+
             modelBuilder.Entity("WarehouseOps.Web.Domain.TransportTask", b =>
                 {
                     b.Property<int>("Id")
@@ -108,6 +150,17 @@ namespace WarehouseOps.Web.Data.Migrations
                     b.HasIndex("Status");
 
                     b.ToTable("transport_task", (string)null);
+                });
+
+            modelBuilder.Entity("WarehouseOps.Web.Domain.TelemetryEvent", b =>
+                {
+                    b.HasOne("WarehouseOps.Web.Domain.Equipment", "Equipment")
+                        .WithMany()
+                        .HasForeignKey("EquipmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Equipment");
                 });
 
             modelBuilder.Entity("WarehouseOps.Web.Domain.TransportTask", b =>

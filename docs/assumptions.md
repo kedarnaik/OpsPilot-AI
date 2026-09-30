@@ -7,3 +7,14 @@
 - Migrations and seeding run at startup (`Database:MigrateOnStartup`, default true); seeding is additive and never deletes.
 - Warehouse locations are a static list in the demo adapter; no DB table yet.
 - The app binds to `http://localhost:5080`.
+
+## Day 2 assumptions
+- Telemetry is stored one row per metric (`telemetry_event`), as in the requested data model; `stopRetryCount` is stored as a number.
+- Synthetic scenario values (NORMAL 45 C / WARNING 72 C / FAULT 92 C etc.) are illustrative simulation assumptions, not manufacturer limits.
+- Validation ranges (e.g. temperature -20..200 C) only reject garbage input; they are not alarm thresholds (those arrive on Day 3).
+- Telemetry is "stale" after 15 s (three missed cycles). "Active equipment" = not Offline and not stale.
+- Scenario selection is in memory and resets to NORMAL on restart. Scenario routes and Swagger only work in the Development environment (or with `Demo:EnableScenarioRoutes=true`).
+- Retention: telemetry older than 24 h is pruned by the running generator (hourly); nothing is deleted at startup.
+- "Completed orders" counts FINISHED orders reported by the transport source (not restricted to today because the demo adapter has no timestamps).
+- Bootstrap 5.3.3 and Chart.js 4.4.4 are vendored under `wwwroot/lib` (downloaded once from jsDelivr) so the demo works offline.
+- Transport tasks are read live from the adapter; the `transport_task` table is not populated yet.

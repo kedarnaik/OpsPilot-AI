@@ -7,11 +7,29 @@ Status values: TODO, IN PROGRESS, VERIFIED, BLOCKED, DEFERRED
 |---|---|---|
 | Inspect environment | VERIFIED | See docs/assumptions.md |
 | Solution + ASP.NET Core app (net9.0) | VERIFIED | `dotnet build`: 0 errors |
-| PostgreSQL + EF Core + migration `InitialFoundation` | VERIFIED | Applied automatically at startup against local PostgreSQL 18 (switched from Docker) |
-| Equipment + TransportTask models | VERIFIED | tables `equipment`, `transport_task` exist |
-| `ITransportSystemAdapter` + `DemoTransportAdapter` | VERIFIED | 4 xUnit tests pass |
-| `OpenTcsAdapter` (v8 web API, read-only) | IN PROGRESS | Compiles; NOT run against a live kernel |
-| openTCS live connectivity test | BLOCKED | No JDK 21 on machine; see docs/openTCS-integration.md |
-| Seed 5 AMRs + 7 locations | VERIFIED | Vehicles seeded in DB (idempotent, re-run keeps 5). Locations live in the demo adapter, not DB |
-| `GET /api/health`, `/api/equipment[/{id}]` | VERIFIED | Real HTTP calls; DB-down returns 503 |
-| Later days (2-5) | TODO | Awaiting approval |
+| PostgreSQL + EF Core migrations | VERIFIED | Local PostgreSQL 18, applied at startup |
+| Equipment + TransportTask models, seed of 5 AMRs | VERIFIED | Idempotent |
+| `ITransportSystemAdapter` + `DemoTransportAdapter` | VERIFIED | Labelled DEMO MODE |
+| `OpenTcsAdapter` (v8 web API, read-only) | IN PROGRESS | Compiles; vehicle `state` object shape fixed on Day 2 from the spec; NOT run against a live kernel |
+| openTCS live connectivity test | BLOCKED | No JDK 21 installed; needs approval, see docs/openTCS-integration.md |
+| `/api/health`, `/api/equipment[/{id}]` | VERIFIED | |
+
+## Day 2 - Telemetry and dashboard
+| Task | Status | Notes |
+|---|---|---|
+| Synthetic telemetry generator (5 s, cancellable, retention 24 h) | VERIFIED | Measured mean gap 5.00 s (min 4.98, max 5.02) over 5 assets |
+| Ingest endpoint `POST /api/telemetry` + validation | VERIFIED | 400 for out-of-range/malformed, 404 unknown equipment, 202 valid |
+| Telemetry stored in PostgreSQL (`telemetry_event`, migration `AddTelemetry`) | VERIFIED | Rows counted in DB, 5 metrics x 5 assets |
+| Latest + history endpoints | VERIFIED | `/api/equipment/{id}/telemetry[/latest]` |
+| `GET /api/dashboard/summary`, `GET /api/transport/tasks` | VERIFIED | Null KPIs shown as "Unavailable" |
+| Overview screen: KPIs, SVG map, equipment table, selected panel, task panel | VERIFIED | Checked in the browser pane; updates without reload |
+| Equipment screen: selector, 4 charts, latest readings, source + stale indicators | VERIFIED | |
+| Scenario selection NORMAL/WARNING/FAULT | VERIFIED | `POST /api/demo/scenarios/{name}/run`; 404 outside Development |
+| Disconnected banner / stale badge | VERIFIED | Server stopped: banner shown; generator off: STALE after 15 s |
+| Operational activity feed | DEFERRED | Needs incidents (Day 4); placeholder text shown |
+| Anomaly badge / incidents KPI | DEFERRED | Days 3 and 4; shown as Unavailable |
+| Incidents and AI Assistant screens | TODO | Days 4 and 5 |
+| Tablet layout | NOT VERIFIED | Bootstrap responsive grid used; only the narrow browser pane was viewed |
+
+## Days 3-5
+TODO, awaiting approval.

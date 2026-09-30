@@ -19,4 +19,9 @@ The app applies migrations and seeds on startup. Open http://localhost:5080/api/
 
 Optional: `compose.yaml` starts a Docker PostgreSQL instead (port 5433); adjust the connection string accordingly.
 
+### Using the dashboard
+- Overview: http://localhost:5080/  ·  Equipment and charts: http://localhost:5080/Equipment
+- On the Equipment page choose a scenario (Normal / Warning / Fault) for the selected asset; readings change within about 5 s.
+- Switch the generator off with `Telemetry__GeneratorEnabled=false` to see the STALE indicator.
+
 Tests: `dotnet test`

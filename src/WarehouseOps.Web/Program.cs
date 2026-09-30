@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
+using WarehouseOps.Web.Dashboard;
 using WarehouseOps.Web.Data;
+using WarehouseOps.Web.Telemetry;
 using WarehouseOps.Web.Infrastructure;
 using WarehouseOps.Web.Transport;
 
@@ -10,11 +12,17 @@ if (string.IsNullOrEmpty(builder.Configuration["ASPNETCORE_URLS"]) && string.IsN
     builder.WebHost.UseUrls("http://localhost:5080");
 
 builder.Services.AddControllers();
+builder.Services.AddRazorPages();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.Configure<TelemetryOptions>(builder.Configuration.GetSection(TelemetryOptions.Section));
+builder.Services.AddSingleton<ScenarioState>();
+builder.Services.AddScoped<TelemetryIngestService>();
+builder.Services.AddScoped<DashboardService>();
+builder.Services.AddHostedService<TelemetryGeneratorService>();
 
 var connectionString = builder.Configuration.GetConnectionString("Default")
     ?? throw new InvalidOperationException(
@@ -47,7 +55,9 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+app.UseStaticFiles();
 app.MapControllers();
+app.MapRazorPages();
 
 // Apply migrations and additive seed at startup. Nothing is ever deleted here.
 if (app.Configuration.GetValue("Database:MigrateOnStartup", true))

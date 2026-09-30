@@ -1,0 +1,30 @@
+@page "/Equipment"
+@{ ViewData["Title"] = "Equipment"; ViewData["Nav"] = "equipment"; }
+
+<div class="d-flex flex-wrap gap-3 align-items-end mb-3">
+    <div><label class="form-label small mb-1" for="equipSelect">Equipment</label><select id="equipSelect" class="form-select form-select-sm"></select></div>
+    <div><label class="form-label small mb-1" for="rangeSelect">History</label>
+        <select id="rangeSelect" class="form-select form-select-sm"><option value="15">15 min</option><option value="60" selected>60 min</option></select></div>
+    <div id="scenarioBox" class="d-none">
+        <label class="form-label small mb-1" for="scenarioSelect">Simulation scenario (synthetic data only)</label>
+        <div class="input-group input-group-sm">
+            <select id="scenarioSelect" class="form-select"><option>Normal</option><option>Warning</option><option>Fault</option></select>
+            <button id="scenarioApply" class="btn btn-outline-info" type="button">Apply</button>
+        </div>
+    </div>
+    <div class="ms-auto text-end small">
+        <div>Status: <span id="statusBadge" class="badge text-bg-secondary">–</span> <span id="anomalyBadge" class="badge text-bg-secondary">Anomaly detection: Day 3</span></div>
+        <div>Source: <span id="sourceBadge" class="badge text-bg-secondary">–</span> · Last updated: <span id="lastUpdated">–</span> <span id="staleBadge" class="badge text-bg-danger d-none">STALE</span></div>
+    </div>
+</div>
+<div id="noData" class="alert alert-warning d-none">No telemetry received recently for this equipment.</div>
+
+<div class="row g-3 mb-3" id="latest"></div>
+
+<div class="row g-3">
+    <div class="col-12 col-lg-6"><div class="panel"><div class="panel-title">Motor temperature (°C, synthetic)</div><canvas id="chartTemp" height="140"></canvas></div></div>
+    <div class="col-12 col-lg-6"><div class="panel"><div class="panel-title">Battery (%)</div><canvas id="chartBattery" height="140"></canvas></div></div>
+    <div class="col-12 col-lg-6"><div class="panel"><div class="panel-title">Task duration (s)</div><canvas id="chartDuration" height="140"></canvas></div></div>
+    <div class="col-12 col-lg-6"><div class="panel"><div class="panel-title">Vibration index (synthetic units)</div><canvas id="chartVibration" height="140"></canvas></div></div>
+</div>
+@section Scripts { <script src="~/js/equipment.js"></script> }

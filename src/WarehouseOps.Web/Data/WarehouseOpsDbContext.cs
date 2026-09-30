@@ -7,6 +7,7 @@ public class WarehouseOpsDbContext(DbContextOptions<WarehouseOpsDbContext> optio
 {
     public DbSet<Equipment> Equipment => Set<Equipment>();
     public DbSet<TransportTask> TransportTasks => Set<TransportTask>();
+    public DbSet<TelemetryEvent> TelemetryEvents => Set<TelemetryEvent>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -20,6 +21,19 @@ public class WarehouseOpsDbContext(DbContextOptions<WarehouseOpsDbContext> optio
             e.Property(x => x.TelemetrySource).HasMaxLength(64).IsRequired();
             e.Property(x => x.OperationalStatus).HasConversion<string>().HasMaxLength(16);
             e.HasIndex(x => x.ExternalReference).IsUnique();
+        });
+
+        b.Entity<TelemetryEvent>(t =>
+        {
+            t.ToTable("telemetry_event");
+            t.HasKey(x => x.Id);
+            t.Property(x => x.MetricName).HasMaxLength(64).IsRequired();
+            t.Property(x => x.Unit).HasMaxLength(32).IsRequired();
+            t.Property(x => x.Source).HasMaxLength(64).IsRequired();
+            t.Property(x => x.MetricValue).HasPrecision(12, 3);
+            t.HasOne(x => x.Equipment).WithMany().HasForeignKey(x => x.EquipmentId).OnDelete(DeleteBehavior.Restrict);
+            t.HasIndex(x => new { x.EquipmentId, x.MetricName, x.TimestampUtc });
+            t.HasIndex(x => x.TimestampUtc);
         });
 
         b.Entity<TransportTask>(t =>

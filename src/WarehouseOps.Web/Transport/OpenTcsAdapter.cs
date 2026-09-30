@@ -26,7 +26,7 @@ public class OpenTcsOptions
 
 /// <summary>
 /// Read-only adapter for the openTCS web API v8. Uses only endpoints and fields from the v8 OpenAPI spec:
-/// POST /login, GET /kernel/version, GET /vehicles (name, state, currentPosition), GET /transportOrders
+/// POST /login, GET /kernel/version, GET /vehicles (name, state.state, currentPosition), GET /transportOrders
 /// (name, state, processingVehicle). Sends no commands.
 /// </summary>
 public class OpenTcsAdapter : ITransportSystemAdapter
@@ -70,7 +70,7 @@ public class OpenTcsAdapter : ITransportSystemAdapter
     {
         using var doc = await GetJsonAsync("vehicles", ct);
         return doc.RootElement.EnumerateArray().Select(e => new VehicleSnapshot(
-            Str(e, "name") ?? "?", NameOf(e, "currentPosition"), Str(e, "state") ?? "UNKNOWN", SourceName)).ToList();
+            Str(e, "name") ?? "?", NameOf(e, "currentPosition"), NameOf(e, "state") ?? "UNKNOWN", SourceName)).ToList();
     }
 
     public async Task<IReadOnlyList<TransportOrderSnapshot>> GetTransportOrdersAsync(CancellationToken ct)
@@ -90,7 +90,8 @@ public class OpenTcsAdapter : ITransportSystemAdapter
         return p.ValueKind switch
         {
             JsonValueKind.String => p.GetString(),
-            JsonValueKind.Object => Str(p, "name"),
+            // Vehicle "state" is an object {state, timestamp} in web API v8; other references carry a name.
+            JsonValueKind.Object => Str(p, "name") ?? Str(p, "state"),
             _ => null
         };
     }

@@ -1,0 +1,84 @@
+using Microsoft.EntityFrameworkCore;
+using WarehouseOps.Web.Data;
+using WarehouseOps.Web.Telemetry;
+using WarehouseOps.Web.Transport;
+
+namespace WarehouseOps.Web.Dashboard;
+
+public record TransportInfo(string Mode, string Label, bool Reachable, string? Detail);
+
+/// <summary>Null KPI values mean "Unavailable / not connected"; the UI must not invent a number.</summary>
+public record Kpis(int TotalEquipment, int ActiveEquipment, int? ActiveTransportOrders, int? CompletedOrders,
+    int? ActiveIncidents, int? Anomalies);
+
+public record VehicleView(string EquipmentId, string Name, string OperationalStatus, DateTime? LastTelemetryUtc,
+    double? AgeSeconds, bool IsStale, string TelemetrySource, string TelemetrySourceLabel, string Scenario,
+    string? Position, string? VehicleState, string? AssignedOrder, string? TransportSource);
+
+public record OrderView(string OrderId, string? Vehicle, string State, string Bucket, string Source);
+
+public record SummaryResponse(DateTime GeneratedAtUtc, TransportInfo Transport, Kpis Kpis, TaskCounts? TransportTasks,
+    IReadOnlyList<VehicleView> Vehicles, IReadOnlyList<WarehouseLocation> Locations, IReadOnlyList<OrderView> Orders,
+    IReadOnlyList<string> Notes);
+
+public class DashboardService(WarehouseOpsDbContext db, ITransportSystemAdapter transport, ScenarioState scenarios,
+    TimeProvider clock, ILogger<DashboardService> log)
+{
+    private static readonly TimeSpan LookBack = TimeSpan.FromHours(1);
+
+    public async Task<SummaryResponse> GetSummaryAsync(CancellationToken ct)
+    {
+        var now = clock.GetUtcNow();
+        var notes = new List<string> { "Incidents and anomalies arrive in later milestones and are shown as Unavailable." };
+
+        var equipment = await db.Equipment.AsNoTracking().OrderBy(e => e.ExternalReference).ToListAsync(ct);
+        var since = now.UtcDateTime - LookBack;
+        var last = await db.TelemetryEvents.AsNoTracking().Where(t => t.TimestampUtc > since)
+            .GroupBy(t => t.EquipmentId).Select(g => new { g.Key, Last = g.Max(t => t.TimestampUtc) })
+            .ToDictionaryAsync(x => x.Key, x => x.Last, ct);
+
+        var status = await transport.GetStatusAsync(ct);
+        IReadOnlyList<VehicleSnapshot> vehicles = [];
+        IReadOnlyList<TransportOrderSnapshot> orders = [];
+        var transportOk = status.Reachable;
+        if (transportOk)
+        {
+            try
+            {
+                vehicles = await transport.GetVehiclesAsync(ct);
+                orders = await transport.GetTransportOrdersAsync(ct);
+            }
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
+            {
+                log.LogWarning(ex, "Transport adapter query failed.");
+                transportOk = false;
+                notes.Add("Transport data could not be read; showing Unavailable.");
+            }
+        }
+        if (transport.Mode == AdapterMode.Demo)
+            notes.Add("DEMO MODE: transport data is simulated by the built-in demo adapter, not openTCS.");
+
+        var views = equipment.Select(e =>
+        {
+            DateTime? lastTs = last.TryGetValue(e.Id, out var l) ? DateTime.SpecifyKind(l, DateTimeKind.Utc) : null;
+            var v = vehicles.FirstOrDefault(x => x.VehicleId == e.ExternalReference);
+            var order = orders.FirstOrDefault(o => o.Vehicle == e.ExternalReference && DashboardAggregator.Classify(o.State) == TaskBucket.Active);
+            return new VehicleView(e.ExternalReference, e.Name, e.OperationalStatus.ToString(), lastTs,
+                lastTs is null ? null : Math.Round((now.UtcDateTime - lastTs.Value).TotalSeconds, 1),
+                DashboardAggregator.IsStale(lastTs, now), e.TelemetrySource,
+                DataSourceClassifier.Classify(e.TelemetrySource).Label, scenarios.Get(e.ExternalReference).ToString(),
+                v?.Position, v?.State, order?.OrderId, order?.Source ?? v?.Source);
+        }).ToList();
+
+        var counts = transportOk ? DashboardAggregator.Count(orders) : null;
+        var kpis = new Kpis(equipment.Count,
+            DashboardAggregator.CountActive(views.Select(v => (v.OperationalStatus, v.LastTelemetryUtc)), now),
+            counts?.Active, counts?.Completed, null, null);
+
+        return new SummaryResponse(now.UtcDateTime,
+            new TransportInfo(status.Mode.ToString().ToUpperInvariant(), status.Label, transportOk, status.Detail),
+            kpis, counts, views, transport.Locations,
+            orders.Select(o => new OrderView(o.OrderId, o.Vehicle, o.State, DashboardAggregator.Classify(o.State).ToString(), o.Source)).ToList(),
+            notes);
+    }
+}
