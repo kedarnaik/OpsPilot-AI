@@ -26,10 +26,11 @@ Status values: TODO, IN PROGRESS, VERIFIED, BLOCKED, DEFERRED
 | Equipment screen: selector, 4 charts, latest readings, source + stale indicators | VERIFIED | |
 | Scenario selection NORMAL/WARNING/FAULT | VERIFIED | `POST /api/demo/scenarios/{name}/run`; 404 outside Development |
 | Disconnected banner / stale badge | VERIFIED | Server stopped: banner shown; generator off: STALE after 15 s |
-| Operational activity feed | DEFERRED | Needs incidents (Day 4); placeholder text shown |
+| Operational activity feed | VERIFIED | Delivered on Day 4 (incident activity) |
 | Anomaly badge | VERIFIED | Delivered on Day 3 |
-| Incidents KPI | DEFERRED | Day 4; shown as Unavailable |
-| Incidents and AI Assistant screens | TODO | Days 4 and 5 |
+| Incidents KPI | VERIFIED | Delivered on Day 4 |
+| Incidents screen | VERIFIED | Day 4 |
+| AI Assistant screen | TODO | Day 5 |
 | Tablet layout | NOT VERIFIED | Bootstrap responsive grid used; only the narrow browser pane was viewed |
 
 ## Day 3 - Anomaly detection
@@ -46,7 +47,23 @@ Status values: TODO, IN PROGRESS, VERIFIED, BLOCKED, DEFERRED
 | Detection works without Ollama | VERIFIED | Ollama not involved |
 | Detector-down handling | VERIFIED | Python killed mid-run: telemetry continues, Health = Degraded, status = Unavailable |
 | Stage B IsolationForest | DEFERRED | Optional; see docs/anomaly-detection.md |
-| Incidents from anomalies | TODO | Day 4 |
+| Incidents from anomalies | VERIFIED | Day 4 |
 
-## Days 4-5
+## Day 4 - Incident management
+| Task | Status | Notes |
+|---|---|---|
+| Incident + IncidentActivity tables (migration `AddIncidents`) | VERIFIED | Applied to PostgreSQL at startup |
+| Lifecycle OPEN, ACKNOWLEDGED, INVESTIGATING, RESOLVED, CLOSED | VERIFIED | Unit tests for all 20 state/action combinations; live API + UI |
+| Incidents created from anomalies | VERIFIED | abnormal-vehicle scenario opened an incident for AMR-004 within 14 s |
+| Deduplication | VERIFIED | ~80 s continuous condition: still 1 incident, occurrence count 15; unit test: 200 runs = 1 incident |
+| Cooldown after resolution | VERIFIED | No duplicate for 120 s, new incident opened afterwards while the condition persisted |
+| Append-only audit history | VERIFIED | DB trigger; UPDATE and DELETE rejected with real SQL |
+| Invalid transitions rejected | VERIFIED | 409 with allowed actions; nothing written |
+| Incident list, detail, timeline, comments, actions (UI) | VERIFIED | Driven through the UI buttons in the browser |
+| Dashboard incident KPI, per-vehicle incident link, activity feed | VERIFIED | KPI equals active incidents in the database |
+| Operator actions do not touch equipment | VERIFIED | Unit test; scenario unchanged after resolve in live run |
+| Ask AI button on incident detail | DEFERRED | Day 5 (copilot) |
+| Overview page visual check after Day 4 changes | NOT VERIFIED | Browser pane was hidden; data verified via API only |
+
+## Day 5
 TODO, awaiting approval.

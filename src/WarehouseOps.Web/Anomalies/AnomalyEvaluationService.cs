@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using WarehouseOps.Web.Data;
 using WarehouseOps.Web.Domain;
+using WarehouseOps.Web.Incidents;
 using WarehouseOps.Web.Telemetry;
 
 namespace WarehouseOps.Web.Anomalies;
@@ -11,7 +12,7 @@ namespace WarehouseOps.Web.Anomalies;
 public record EvaluationOutcome(bool DetectorAvailable, EvalResponse? Response, int Persisted, string? Error);
 
 public class AnomalyEvaluationService(WarehouseOpsDbContext db, AnomalyClient client, AnomalyStatusStore store,
-    IOptions<AnomalyOptions> options, TimeProvider clock, ILogger<AnomalyEvaluationService> log)
+    IncidentService incidents, IOptions<AnomalyOptions> options, TimeProvider clock, ILogger<AnomalyEvaluationService> log)
 {
     private readonly AnomalyOptions _opt = options.Value;
 
@@ -37,6 +38,7 @@ public class AnomalyEvaluationService(WarehouseOpsDbContext db, AnomalyClient cl
 
         store.Record(externalRef, response.Results.Select(r => new ActiveAnomaly(r.Metric, r.Method, r.Severity)).ToList(), now);
         var persisted = await PersistAsync(equipmentId, response, current.ToDictionary(r => r.MetricName, r => r.Id), Utc(current.Key), ct);
+        await incidents.RecordAnomaliesAsync(equipmentId, externalRef, response.Results, Utc(current.Key), ct);
         return new(true, response, persisted, null);
     }
 

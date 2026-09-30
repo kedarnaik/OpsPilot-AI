@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using WarehouseOps.Web.Anomalies;
 using WarehouseOps.Web.Data;
+using WarehouseOps.Web.Domain;
 using WarehouseOps.Web.Telemetry;
 using WarehouseOps.Web.Transport;
 
@@ -15,7 +16,7 @@ public record Kpis(int TotalEquipment, int ActiveEquipment, int? ActiveTransport
 public record VehicleView(string EquipmentId, string Name, string OperationalStatus, DateTime? LastTelemetryUtc,
     double? AgeSeconds, bool IsStale, string TelemetrySource, string TelemetrySourceLabel, string Scenario,
     string? Position, string? VehicleState, string? AssignedOrder, string? TransportSource,
-    string AnomalyStatus, IReadOnlyList<ActiveAnomaly> ActiveAnomalies);
+    string AnomalyStatus, IReadOnlyList<ActiveAnomaly> ActiveAnomalies, long? OpenIncidentId);
 
 public record OrderView(string OrderId, string? Vehicle, string State, string Bucket, string Source);
 
@@ -33,7 +34,7 @@ public class DashboardService(WarehouseOpsDbContext db, ITransportSystemAdapter 
     public async Task<SummaryResponse> GetSummaryAsync(CancellationToken ct)
     {
         var now = clock.GetUtcNow();
-        var notes = new List<string> { "Incidents arrive in a later milestone and are shown as Unavailable." };
+        var notes = new List<string>();
 
         var equipment = await db.Equipment.AsNoTracking().OrderBy(e => e.ExternalReference).ToListAsync(ct);
         var since = now.UtcDateTime - LookBack;
@@ -62,6 +63,12 @@ public class DashboardService(WarehouseOpsDbContext db, ITransportSystemAdapter 
         if (transport.Mode == AdapterMode.Demo)
             notes.Add("DEMO MODE: transport data is simulated by the built-in demo adapter, not openTCS.");
 
+        // One active incident per equipment (deduplicated); the newest wins if data ever holds more.
+        var activeRows = await db.Incidents.AsNoTracking()
+            .Where(i => i.Status == IncidentStatus.Open || i.Status == IncidentStatus.Acknowledged || i.Status == IncidentStatus.Investigating)
+            .Select(i => new { i.Id, i.EquipmentId }).ToListAsync(ct);
+        var activeIncidents = activeRows.GroupBy(r => r.EquipmentId).ToDictionary(g => g.Key, g => (long?)g.Max(r => r.Id));
+
         var views = equipment.Select(e =>
         {
             DateTime? lastTs = last.TryGetValue(e.Id, out var l) ? DateTime.SpecifyKind(l, DateTimeKind.Utc) : null;
@@ -73,7 +80,8 @@ public class DashboardService(WarehouseOpsDbContext db, ITransportSystemAdapter 
                 DataSourceClassifier.Classify(e.TelemetrySource).Label, scenarios.Get(e.ExternalReference).ToString(),
                 v?.Position, v?.State, order?.OrderId, order?.Source ?? v?.Source,
                 anomalies.StatusFor(e.ExternalReference, now.UtcDateTime, DashboardAggregator.StaleAfter),
-                anomalies.ActiveFor(e.ExternalReference, now.UtcDateTime, DashboardAggregator.StaleAfter));
+                anomalies.ActiveFor(e.ExternalReference, now.UtcDateTime, DashboardAggregator.StaleAfter),
+                activeIncidents.TryGetValue(e.Id, out var incidentId) ? incidentId : null);
         }).ToList();
 
         var anomalyCount = await db.AnomalyEvents.CountAsync(a => a.DetectedAtUtc > since, ct);
@@ -82,7 +90,7 @@ public class DashboardService(WarehouseOpsDbContext db, ITransportSystemAdapter 
         var counts = transportOk ? DashboardAggregator.Count(orders) : null;
         var kpis = new Kpis(equipment.Count,
             DashboardAggregator.CountActive(views.Select(v => (v.OperationalStatus, v.LastTelemetryUtc)), now),
-            counts?.Active, counts?.Completed, null, anomalyCount);
+            counts?.Active, counts?.Completed, activeRows.Count, anomalyCount);
 
         return new SummaryResponse(now.UtcDateTime,
             new TransportInfo(status.Mode.ToString().ToUpperInvariant(), status.Label, transportOk, status.Detail),

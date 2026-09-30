@@ -114,7 +114,7 @@ public class DemoController(ScenarioState scenarios, WarehouseOpsDbContext db, I
 
     [HttpGet("api/demo/scenarios")]
     public IActionResult List() => Enabled
-        ? Ok(new { available = Enum.GetNames<Scenario>(), current = scenarios.Snapshot().ToDictionary(k => k.Key, v => v.Value.ToString()) })
+        ? Ok(new { available = Enum.GetNames<Scenario>(), named = new[] { "healthy", "abnormal-vehicle" }, current = scenarios.Snapshot().ToDictionary(k => k.Key, v => v.Value.ToString()) })
         : NotFound();
 
     /// <summary>Sets the synthetic scenario. equipmentId omitted = all equipment. Simulation only; controls nothing real.</summary>
@@ -122,6 +122,20 @@ public class DemoController(ScenarioState scenarios, WarehouseOpsDbContext db, I
     public async Task<IActionResult> Run(string scenarioName, [FromQuery] string? equipmentId, CancellationToken ct)
     {
         if (!Enabled) return NotFound();
+
+        // Named demonstration scenarios from the brief.
+        if (string.Equals(scenarioName, "healthy", StringComparison.OrdinalIgnoreCase))
+        {
+            var all = await db.Equipment.AsNoTracking().Select(e => e.ExternalReference).ToListAsync(ct);
+            foreach (var id in all) scenarios.Set(id, Scenario.Normal);
+            return Ok(new { scenario = "healthy", applied = all, description = "All vehicles report normal synthetic behaviour." });
+        }
+        if (string.Equals(scenarioName, "abnormal-vehicle", StringComparison.OrdinalIgnoreCase))
+        {
+            scenarios.Set("AMR-004", Scenario.Warning);
+            return Ok(new { scenario = "abnormal-vehicle", applied = new[] { "AMR-004" }, description = "AMR-004 receives elevated synthetic temperature and repeated stops." });
+        }
+
         if (!ScenarioState.TryParse(scenarioName, out var scenario))
             return BadRequest(new ProblemDetails { Title = $"Unknown scenario '{scenarioName}'. Use: {string.Join(", ", Enum.GetNames<Scenario>())}.", Status = 400 });
 

@@ -26,3 +26,10 @@
 - `POST /api/telemetry` evaluates the newest stored reading of that asset, which is the posted reading unless a newer one arrived in between (e.g. from the generator).
 - `anomaly_event` stores the compared threshold or rolling mean in `BaselineValue`; the z-score appears only in the explanation text.
 - The Python service binds to 127.0.0.1:8000; the default URL in the app is `http://127.0.0.1:8000` (`Anomaly__ServiceUrl` to override).
+
+## Day 4 assumptions
+- One active incident per equipment, not per metric. Its title and description are a snapshot of the first detector run; later anomalies appear as evidence.
+- WARNING or higher opens an incident (`Incident:MinSeverity`). Resolved-but-not-closed incidents are not "active", so a persisting condition opens a new incident once the 120 s cooldown ends.
+- Actor is a free-text name without authentication (single-operator demo). Nothing here is enterprise-grade access control.
+- Evidence shown for an incident is the anomaly events of that asset from one minute before it opened until it closed (or now), capped at 30.
+- Tests use the EF Core InMemory provider for service logic; PostgreSQL behaviour (trigger, xmin) was verified live.

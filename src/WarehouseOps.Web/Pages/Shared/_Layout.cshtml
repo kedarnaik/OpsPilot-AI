@@ -13,6 +13,7 @@
     <ul class="navbar-nav me-auto">
         <li class="nav-item"><a class="nav-link @(ViewData["Nav"] as string == "overview" ? "active" : "")" href="/">Overview</a></li>
         <li class="nav-item"><a class="nav-link @(ViewData["Nav"] as string == "equipment" ? "active" : "")" href="/Equipment">Equipment</a></li>
+        <li class="nav-item"><a class="nav-link @(ViewData["Nav"] as string == "incidents" ? "active" : "")" href="/Incidents">Incidents</a></li>
     </ul>
     <span id="modeBadge" class="badge text-bg-secondary me-2">mode: …</span>
     <span id="connBadge" class="badge text-bg-secondary">connecting…</span>

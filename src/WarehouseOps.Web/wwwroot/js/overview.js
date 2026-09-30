@@ -72,6 +72,13 @@ function anomalyCell(v) {
   return td;
 }
 
+function incidentCell(v) {
+  const td = el('td');
+  if (v.openIncidentId) { const a = el('a', 'badge text-bg-danger text-decoration-none', '#' + v.openIncidentId); a.href = '/Incidents?id=' + v.openIncidentId; a.addEventListener('click', e => e.stopPropagation()); td.append(a); }
+  else td.append(el('span', 'text-muted', '–'));
+  return td;
+}
+
 function renderTable(s) {
   const body = document.querySelector('#equipTable tbody');
   body.replaceChildren();
@@ -81,7 +88,7 @@ function renderTable(s) {
     const tel = el('td', '', v.lastTelemetryUtc ? fmtTime(v.lastTelemetryUtc) : 'No data');
     if (v.isStale) tel.append(' ', el('span', 'badge text-bg-danger', 'STALE'));
     tr.append(el('td', '', v.equipmentId), el('td', '', v.name), st, tel,
-      anomalyCell(v), el('td', '', v.assignedOrder || '–'), el('td', 'small', v.telemetrySourceLabel));
+      anomalyCell(v), incidentCell(v), el('td', '', v.assignedOrder || '–'), el('td', 'small', v.telemetrySourceLabel));
     tr.addEventListener('click', () => select(v.equipmentId));
     body.append(tr);
   }
@@ -97,7 +104,7 @@ function renderSelected(s) {
     ['Equipment', v.equipmentId + ' – ' + v.name], ['Status', v.operationalStatus + (v.isStale ? ' (telemetry STALE)' : '')],
     ['Telemetry source', v.telemetrySourceLabel], ['Last telemetry', v.lastTelemetryUtc ? fmtTime(v.lastTelemetryUtc) + ' (' + v.ageSeconds + ' s ago)' : 'None received'],
     ['Anomaly status', v.anomalyStatus + (v.activeAnomalies.length ? ': ' + v.activeAnomalies.map(a => a.metric).join(', ') : '')], ['Simulation scenario', v.scenario], ['Position (' + (v.transportSource || 'transport') + ')', v.position || 'Unknown'],
-    ['Vehicle state', v.vehicleState || 'Unavailable'], ['Assigned task', v.assignedOrder || 'None']
+    ['Vehicle state', v.vehicleState || 'Unavailable'], ['Open incident', v.openIncidentId ? '#' + v.openIncidentId : 'None'], ['Assigned task', v.assignedOrder || 'None']
   ];
   const dl = el('dl', 'row mb-2');
   for (const [k, val] of rows) { dl.append(el('dt', 'col-5 text-muted fw-normal', k), el('dd', 'col-7', val)); }
@@ -131,4 +138,18 @@ function render(s) {
   renderMap(s); renderTable(s); renderSelected(s); renderTasks(s);
 }
 
-poll(async () => render(await api('/api/dashboard/summary')));
+function renderFeed(items) {
+  const box = document.getElementById('feed'); box.replaceChildren();
+  if (items.length === 0) { box.append(el('span', 'text-muted', 'No incident activity yet.')); return; }
+  for (const a of items) {
+    const row = el('div', 'mb-1');
+    row.append(el('span', 'text-muted', fmtTime(a.timestampUtc) + '  '), el('strong', '', a.equipmentId + ' '), el('span', '', a.actionType.replaceAll('_', ' ').toLowerCase() + ' by ' + a.actor + ' '));
+    const link = el('a', '', '#' + a.incidentId); link.href = '/Incidents?id=' + a.incidentId; row.append(link);
+    box.append(row);
+  }
+}
+
+poll(async () => {
+  const [summary, feed] = await Promise.all([api('/api/dashboard/summary'), api('/api/incidents/activity?limit=8')]);
+  render(summary); renderFeed(feed.items);
+});

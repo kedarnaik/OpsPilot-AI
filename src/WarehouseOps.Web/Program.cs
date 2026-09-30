@@ -3,6 +3,7 @@ using WarehouseOps.Web.Anomalies;
 using WarehouseOps.Web.Dashboard;
 using WarehouseOps.Web.Data;
 using WarehouseOps.Web.Telemetry;
+using WarehouseOps.Web.Incidents;
 using WarehouseOps.Web.Infrastructure;
 using WarehouseOps.Web.Transport;
 
@@ -26,6 +27,8 @@ builder.Services.AddScoped<DashboardService>();
 builder.Services.AddHostedService<TelemetryGeneratorService>();
 builder.Services.Configure<AnomalyOptions>(builder.Configuration.GetSection(AnomalyOptions.Section));
 builder.Services.AddSingleton<AnomalyStatusStore>();
+builder.Services.Configure<IncidentOptions>(builder.Configuration.GetSection(IncidentOptions.Section));
+builder.Services.AddScoped<IncidentService>();
 builder.Services.AddScoped<AnomalyEvaluationService>();
 builder.Services.AddHttpClient<AnomalyClient>((sp, c) =>
 {

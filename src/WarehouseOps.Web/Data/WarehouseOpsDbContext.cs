@@ -9,6 +9,8 @@ public class WarehouseOpsDbContext(DbContextOptions<WarehouseOpsDbContext> optio
     public DbSet<TransportTask> TransportTasks => Set<TransportTask>();
     public DbSet<TelemetryEvent> TelemetryEvents => Set<TelemetryEvent>();
     public DbSet<AnomalyEvent> AnomalyEvents => Set<AnomalyEvent>();
+    public DbSet<Incident> Incidents => Set<Incident>();
+    public DbSet<IncidentActivity> IncidentActivities => Set<IncidentActivity>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -51,6 +53,39 @@ public class WarehouseOpsDbContext(DbContextOptions<WarehouseOpsDbContext> optio
             a.HasOne(x => x.TelemetryEvent).WithMany().HasForeignKey(x => x.TelemetryEventId).OnDelete(DeleteBehavior.SetNull);
             a.HasIndex(x => new { x.EquipmentId, x.DetectedAtUtc });
             a.HasIndex(x => new { x.EquipmentId, x.MetricName, x.DetectionMethod, x.DetectedAtUtc });
+        });
+
+        b.Entity<Incident>(i =>
+        {
+            i.ToTable("incident");
+            i.HasKey(x => x.Id);
+            i.Property(x => x.Title).HasMaxLength(200).IsRequired();
+            i.Property(x => x.Description).HasMaxLength(1000).IsRequired();
+            i.Property(x => x.Severity).HasMaxLength(16).IsRequired();
+            i.Property(x => x.Status).HasConversion<string>().HasMaxLength(16);
+            i.Property(x => x.AcknowledgedBy).HasMaxLength(64);
+            i.Property(x => x.ResolutionNotes).HasMaxLength(2000);
+            // PostgreSQL system column xmin as an optimistic concurrency token (operator action vs. detector update).
+            i.Property<uint>("xmin").HasColumnType("xid").ValueGeneratedOnAddOrUpdate().IsConcurrencyToken();
+            i.HasOne(x => x.Equipment).WithMany().HasForeignKey(x => x.EquipmentId).OnDelete(DeleteBehavior.Restrict);
+            i.HasOne(x => x.AnomalyEvent).WithMany().HasForeignKey(x => x.AnomalyEventId).OnDelete(DeleteBehavior.SetNull);
+            i.HasIndex(x => new { x.EquipmentId, x.Status });
+            i.HasIndex(x => x.Status);
+            i.HasIndex(x => x.CreatedAtUtc);
+        });
+
+        b.Entity<IncidentActivity>(a =>
+        {
+            a.ToTable("incident_activity");
+            a.HasKey(x => x.Id);
+            a.Property(x => x.ActionType).HasMaxLength(32).IsRequired();
+            a.Property(x => x.Actor).HasMaxLength(64).IsRequired();
+            a.Property(x => x.FromStatus).HasMaxLength(16);
+            a.Property(x => x.ToStatus).HasMaxLength(16);
+            a.Property(x => x.Comment).HasMaxLength(2000);
+            a.HasOne(x => x.Incident).WithMany().HasForeignKey(x => x.IncidentId).OnDelete(DeleteBehavior.Restrict);
+            a.HasIndex(x => new { x.IncidentId, x.TimestampUtc });
+            a.HasIndex(x => x.TimestampUtc);
         });
 
         b.Entity<TransportTask>(t =>
