@@ -96,3 +96,27 @@ class EvaluateResponse(CamelModel):
     skipped_metrics: list[str]
     detector_version: str
     note: str
+
+
+# ---- copilot contracts ----
+class EvidenceItem(CamelModel):
+    id: str = Field(min_length=1, max_length=80)
+    type: str = Field(min_length=1, max_length=20)
+    text: str = Field(max_length=4000)
+
+
+class CopilotRequest(CamelModel):
+    question: str = Field(min_length=1, max_length=500)
+    equipment_id: Optional[str] = Field(default=None, max_length=64)
+    incident_id: Optional[int] = None
+    evidence: list[EvidenceItem] = Field(default_factory=list, max_length=60)
+
+
+class CopilotAnswer(CamelModel):
+    summary: str
+    observations: list[str]
+    possible_causes: list[str]
+    recommended_investigations: list[str]
+    evidence_references: list[str]
+    limitations: list[str]
+    model: str

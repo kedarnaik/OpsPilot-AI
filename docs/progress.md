@@ -30,7 +30,7 @@ Status values: TODO, IN PROGRESS, VERIFIED, BLOCKED, DEFERRED
 | Anomaly badge | VERIFIED | Delivered on Day 3 |
 | Incidents KPI | VERIFIED | Delivered on Day 4 |
 | Incidents screen | VERIFIED | Day 4 |
-| AI Assistant screen | TODO | Day 5 |
+| AI Assistant screen | VERIFIED | Day 5 |
 | Tablet layout | NOT VERIFIED | Bootstrap responsive grid used; only the narrow browser pane was viewed |
 
 ## Day 3 - Anomaly detection
@@ -62,8 +62,29 @@ Status values: TODO, IN PROGRESS, VERIFIED, BLOCKED, DEFERRED
 | Incident list, detail, timeline, comments, actions (UI) | VERIFIED | Driven through the UI buttons in the browser |
 | Dashboard incident KPI, per-vehicle incident link, activity feed | VERIFIED | KPI equals active incidents in the database |
 | Operator actions do not touch equipment | VERIFIED | Unit test; scenario unchanged after resolve in live run |
-| Ask AI button on incident detail | DEFERRED | Day 5 (copilot) |
+| Ask AI button on incident detail | VERIFIED | Day 5: opens the assistant with the incident preselected |
 | Overview page visual check after Day 4 changes | NOT VERIFIED | Browser pane was hidden; data verified via API only |
 
-## Day 5
-TODO, awaiting approval.
+## Day 5 - Ollama incident copilot
+| Task | Status | Notes |
+|---|---|---|
+| Ollama installed and reachable | VERIFIED | Ollama 0.23.3, `/api/tags` answers |
+| Model selected and installed | VERIFIED | `llama3.2:3b` (2.0 GB), pulled with your approval |
+| Python `/copilot/ask` + `/copilot/status` | VERIFIED | pytest 75 passed (24 detector + 51 copilot); the real model is used only in live runs |
+| Bounded evidence retrieval (predefined queries) | VERIFIED | xUnit: fixed limits, dedup, newest-first, comments separate |
+| Three demo SOP documents | VERIFIED | `database/seed/sop/*.md`, seeded into `knowledge_document` at startup |
+| Evidence-grounded summarisation | VERIFIED | Live: grounded answer, hedged causes, all references valid |
+| Evidence references validated | VERIFIED | Python + ASP.NET; xUnit and pytest; invented ids removed |
+| Insufficient-data behaviour | VERIFIED | xUnit only (no model call, explicit message); not reproduced live |
+| Model-unavailable fallback | VERIFIED | Live: Python down; Ollama address dead; 503 "AI service unavailable" in about 2 s, nothing stored |
+| Copilot UI | VERIFIED | Assistant page: status badge, incident preselect, waiting state, references clickable |
+| Prompt-injection safeguards | VERIFIED (limited) | One live run: no obedience; the word "sabotage" was echoed. See docs/copilot.md |
+| Copilot read-only | VERIFIED | xUnit: incidents, equipment, telemetry, anomalies unchanged |
+| Full end-to-end demo locally | VERIFIED | healthy, abnormal-vehicle, incident, AI answer, AI down, all executed live |
+| README, demo guide, docs | VERIFIED (written) | README, architecture, api, copilot, demo-script, interview-notes, known-limitations |
+| Copilot answer time | MEASURED | 155.8, 159.5, 162.5, 189.8 and 206.5 s over five successful live runs; two attempts failed cleanly (answer budget; laptop sleep). Slow: see known limitations |
+| Live openTCS connection | BLOCKED | JDK 21 not installed; not approved |
+| IsolationForest | DEFERRED | Optional |
+| Tablet layout / automated UI smoke tests | NOT VERIFIED | |
+
+STOP: development is stopped after Day 5 as instructed.

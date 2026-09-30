@@ -33,3 +33,11 @@
 - Actor is a free-text name without authentication (single-operator demo). Nothing here is enterprise-grade access control.
 - Evidence shown for an incident is the anomaly events of that asset from one minute before it opened until it closed (or now), capped at 30.
 - Tests use the EF Core InMemory provider for service logic; PostgreSQL behaviour (trigger, xmin) was verified live.
+
+## Day 5 assumptions
+- Model: `llama3.2:3b` via Ollama's `/api/chat` with a JSON-schema constrained answer, temperature 0.2, context 3072, at most 380 generated tokens. Chosen because it was the model you approved; it is small enough for a laptop.
+- The evidence set is intentionally tiny (see docs/copilot.md) because prompt processing on this CPU is only about 13 to 19 tokens per second.
+- When there is no telemetry, anomaly or incident for the scope, the answer is a rule-based "not enough stored evidence" message and the model is not called.
+- SOP documents live in `database/seed/sop/*.md` and are loaded into PostgreSQL at startup (inserted if missing, refreshed if the file changed, never deleted).
+- Scenario 4 ("stop Ollama") was executed by making the Ollama address unreachable for the Python service and by stopping the Python service; the Ollama desktop app itself was left running.
+- Operator comments are untrusted input; each recent comment becomes its own capped, sanitised evidence record.

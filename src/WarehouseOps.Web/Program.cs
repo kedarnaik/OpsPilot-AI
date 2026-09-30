@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using WarehouseOps.Web.Anomalies;
+using WarehouseOps.Web.Copilot;
 using WarehouseOps.Web.Dashboard;
 using WarehouseOps.Web.Data;
 using WarehouseOps.Web.Telemetry;
@@ -29,6 +30,16 @@ builder.Services.Configure<AnomalyOptions>(builder.Configuration.GetSection(Anom
 builder.Services.AddSingleton<AnomalyStatusStore>();
 builder.Services.Configure<IncidentOptions>(builder.Configuration.GetSection(IncidentOptions.Section));
 builder.Services.AddScoped<IncidentService>();
+builder.Services.Configure<CopilotOptions>(builder.Configuration.GetSection(CopilotOptions.Section));
+builder.Services.AddScoped<EvidenceRetriever>();
+builder.Services.AddScoped<CopilotService>();
+builder.Services.AddHttpClient<CopilotClient>((sp, c) =>
+{
+    var a = sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<AnomalyOptions>>().Value;
+    var o = sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<CopilotOptions>>().Value;
+    c.BaseAddress = new Uri(a.ServiceUrl.TrimEnd('/') + "/");
+    c.Timeout = TimeSpan.FromSeconds(o.TimeoutSeconds);
+});
 builder.Services.AddScoped<AnomalyEvaluationService>();
 builder.Services.AddHttpClient<AnomalyClient>((sp, c) =>
 {
@@ -81,6 +92,7 @@ if (app.Configuration.GetValue("Database:MigrateOnStartup", true))
     {
         await db.Database.MigrateAsync();
         await DbSeeder.SeedAsync(db, TimeProvider.System);
+        await DbSeeder.SeedKnowledgeAsync(db, TimeProvider.System, Path.Combine(AppContext.BaseDirectory, "Knowledge"));
     }
     catch (Exception ex)
     {

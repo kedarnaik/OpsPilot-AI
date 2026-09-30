@@ -11,6 +11,8 @@ public class WarehouseOpsDbContext(DbContextOptions<WarehouseOpsDbContext> optio
     public DbSet<AnomalyEvent> AnomalyEvents => Set<AnomalyEvent>();
     public DbSet<Incident> Incidents => Set<Incident>();
     public DbSet<IncidentActivity> IncidentActivities => Set<IncidentActivity>();
+    public DbSet<KnowledgeDocument> KnowledgeDocuments => Set<KnowledgeDocument>();
+    public DbSet<CopilotSession> CopilotSessions => Set<CopilotSession>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -86,6 +88,29 @@ public class WarehouseOpsDbContext(DbContextOptions<WarehouseOpsDbContext> optio
             a.HasOne(x => x.Incident).WithMany().HasForeignKey(x => x.IncidentId).OnDelete(DeleteBehavior.Restrict);
             a.HasIndex(x => new { x.IncidentId, x.TimestampUtc });
             a.HasIndex(x => x.TimestampUtc);
+        });
+
+        b.Entity<KnowledgeDocument>(k =>
+        {
+            k.ToTable("knowledge_document");
+            k.HasKey(x => x.Id);
+            k.Property(x => x.Title).HasMaxLength(200).IsRequired();
+            k.Property(x => x.Source).HasMaxLength(128).IsRequired();
+            k.Property(x => x.Content).HasMaxLength(8000).IsRequired();
+            k.HasIndex(x => x.Source).IsUnique();
+        });
+
+        b.Entity<CopilotSession>(c =>
+        {
+            c.ToTable("copilot_session");
+            c.HasKey(x => x.Id);
+            c.Property(x => x.Question).HasMaxLength(500).IsRequired();
+            c.Property(x => x.ResponseJson).HasColumnType("jsonb").IsRequired();
+            c.Property(x => x.EvidenceReferencesJson).HasColumnType("jsonb").IsRequired();
+            c.Property(x => x.Model).HasMaxLength(64).IsRequired();
+            c.HasOne(x => x.Incident).WithMany().HasForeignKey(x => x.IncidentId).OnDelete(DeleteBehavior.SetNull);
+            c.HasIndex(x => x.CreatedAtUtc);
+            c.HasIndex(x => x.IncidentId);
         });
 
         b.Entity<TransportTask>(t =>

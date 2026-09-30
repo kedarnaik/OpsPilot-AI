@@ -31,6 +31,7 @@ function renderDetail(d) {
   document.getElementById('detail').classList.remove('d-none');
   const i = d.incident;
   document.getElementById('dTitle').textContent = '#' + i.id + '  ' + i.title;
+  document.getElementById('askAi').href = '/Assistant?incidentId=' + i.id;
   const sev = document.getElementById('dSeverity'); sev.textContent = i.severity; sev.className = 'badge ' + (SEV[i.severity] || 'text-bg-secondary');
   const st = document.getElementById('dStatus'); st.textContent = i.status; st.className = 'badge ' + (STATUS[i.status] || 'text-bg-secondary');
   document.getElementById('dMeta').textContent = i.equipmentId + ' · opened ' + fmtDateTime(i.createdAtUtc) + ' · updated ' + fmtDateTime(i.updatedAtUtc) +

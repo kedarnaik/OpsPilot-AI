@@ -1,0 +1,61 @@
+@page "/Assistant"
+@{ ViewData["Title"] = "AI Assistant"; ViewData["Nav"] = "assistant"; }
+
+<div class="row g-3">
+    <div class="col-12 col-xl-5">
+        <div class="panel">
+            <div class="panel-title">Ask the incident copilot <span id="aiStatus" class="badge text-bg-secondary ms-1">checking…</span></div>
+            <div class="small text-muted mb-2">
+                Read-only helper. It summarises records stored in this application (telemetry, anomalies, incidents, demo SOPs) using a local model.
+                It cannot change equipment, incidents or settings. Possible causes are hypotheses, not confirmed root causes.
+            </div>
+
+            <label class="form-label small mb-1" for="incidentSelect">Incident (optional)</label>
+            <select id="incidentSelect" class="form-select form-select-sm mb-2"><option value="">Whole fleet / named equipment</option></select>
+
+            <label class="form-label small mb-1" for="question">Question</label>
+            <textarea id="question" class="form-control form-control-sm mb-2" rows="3" maxlength="500" placeholder="e.g. Why is AMR-004 running slower than normal?"></textarea>
+            <div class="d-flex align-items-center gap-2">
+                <button id="askBtn" class="btn btn-sm btn-primary" type="button">Ask</button>
+                <span id="waiting" class="small text-muted d-none">Waiting for the local model. On a CPU-only machine this can take a minute…</span>
+            </div>
+
+            <div class="small text-muted mt-3 mb-1">Suggested questions</div>
+            <div id="suggestions" class="d-flex flex-column gap-1"></div>
+
+            <div class="panel-title mt-3">Previous questions</div>
+            <ul id="history" class="list-unstyled small mb-0"><li class="text-muted">None yet.</li></ul>
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-7">
+        <div id="unavailable" class="alert alert-danger d-none" role="alert"></div>
+        <div class="panel" id="resultPanel">
+            <div class="panel-title">Answer <span id="genBadge" class="badge text-bg-secondary ms-1 d-none"></span></div>
+            <div id="placeholder" class="small text-muted">Ask a question to see an evidence-based answer.</div>
+            <div id="result" class="d-none">
+                <div class="small text-muted mb-1">Summary</div>
+                <p id="rSummary"></p>
+
+                <div class="small text-muted mb-1">Direct observations (from stored records)</div>
+                <ul id="rObservations" class="small"></ul>
+
+                <div class="small text-warning mb-1">Possible causes: hypotheses only, not confirmed</div>
+                <ul id="rCauses" class="small"></ul>
+
+                <div class="small text-muted mb-1">Suggested investigations (for a human to carry out)</div>
+                <ul id="rInvestigations" class="small"></ul>
+
+                <div class="small text-muted mb-1">Evidence references (click to see the retrieved record)</div>
+                <div id="rRefs" class="mb-2"></div>
+                <div id="refDetail" class="small border rounded p-2 mb-3 d-none" style="border-color: var(--panel-border) !important"></div>
+
+                <div class="small text-muted mb-1">Limitations</div>
+                <ul id="rLimitations" class="small text-muted"></ul>
+                <div id="rMeta" class="small text-muted"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts { <script src="~/js/assistant.js"></script> }

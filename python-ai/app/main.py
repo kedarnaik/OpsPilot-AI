@@ -3,8 +3,8 @@ from dataclasses import asdict
 
 from fastapi import FastAPI, HTTPException
 
-from . import anomaly
-from .schemas import EvaluateRequest, EvaluateResponse
+from . import anomaly, copilot
+from .schemas import CopilotAnswer, CopilotRequest, EvaluateRequest, EvaluateResponse
 
 app = FastAPI(title="WarehouseOps anomaly service", version=anomaly.DETECTOR_VERSION)
 
@@ -26,3 +26,19 @@ def evaluate(req: EvaluateRequest) -> EvaluateResponse:
                                                  "taskDurationSeconds", "stopRetryCount")):
         raise HTTPException(status_code=422, detail="reading must contain at least one metric")
     return anomaly.evaluate(req)
+
+
+@app.get("/copilot/status")
+def copilot_status() -> dict:
+    return copilot.status()
+
+
+@app.post("/copilot/ask", response_model=CopilotAnswer, response_model_by_alias=True)
+def copilot_ask(req: CopilotRequest) -> CopilotAnswer:
+    """Read-only: summarises the supplied evidence with a local model. 503 if the AI is unavailable, 502 if its output is unusable."""
+    try:
+        return copilot.ask(req)
+    except copilot.OllamaUnavailable as ex:
+        raise HTTPException(status_code=503, detail=f"AI service unavailable: {ex}") from ex
+    except copilot.InvalidModelOutput as ex:
+        raise HTTPException(status_code=502, detail=str(ex)) from ex

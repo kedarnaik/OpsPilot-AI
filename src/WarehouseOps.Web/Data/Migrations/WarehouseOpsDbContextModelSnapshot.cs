@@ -78,6 +78,50 @@ namespace WarehouseOps.Web.Data.Migrations
                     b.ToTable("anomaly_event", (string)null);
                 });
 
+            modelBuilder.Entity("WarehouseOps.Web.Domain.CopilotSession", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("ElapsedMs")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("EvidenceReferencesJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<long?>("IncidentId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Model")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Question")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("ResponseJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedAtUtc");
+
+                    b.HasIndex("IncidentId");
+
+                    b.ToTable("copilot_session", (string)null);
+                });
+
             modelBuilder.Entity("WarehouseOps.Web.Domain.Equipment", b =>
                 {
                     b.Property<int>("Id")
@@ -249,6 +293,40 @@ namespace WarehouseOps.Web.Data.Migrations
                     b.ToTable("incident_activity", (string)null);
                 });
 
+            modelBuilder.Entity("WarehouseOps.Web.Domain.KnowledgeDocument", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasMaxLength(8000)
+                        .HasColumnType("character varying(8000)");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Source")
+                        .IsUnique();
+
+                    b.ToTable("knowledge_document", (string)null);
+                });
+
             modelBuilder.Entity("WarehouseOps.Web.Domain.TelemetryEvent", b =>
                 {
                     b.Property<long>("Id")
@@ -351,6 +429,16 @@ namespace WarehouseOps.Web.Data.Migrations
                     b.Navigation("Equipment");
 
                     b.Navigation("TelemetryEvent");
+                });
+
+            modelBuilder.Entity("WarehouseOps.Web.Domain.CopilotSession", b =>
+                {
+                    b.HasOne("WarehouseOps.Web.Domain.Incident", "Incident")
+                        .WithMany()
+                        .HasForeignKey("IncidentId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Incident");
                 });
 
             modelBuilder.Entity("WarehouseOps.Web.Domain.Incident", b =>
