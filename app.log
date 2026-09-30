@@ -1,0 +1,53 @@
+fail: Microsoft.EntityFrameworkCore.Database.Command[20102]
+      Failed executing DbCommand (46ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT "MigrationId", "ProductVersion"
+      FROM "__EFMigrationsHistory"
+      ORDER BY "MigrationId";
+info: Microsoft.EntityFrameworkCore.Migrations[20402]
+      Applying migration '20260930110603_InitialFoundation'.
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (4ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT e."ExternalReference"
+      FROM equipment AS e
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (34ms) [Parameters=[@p0='?' (DbType = DateTime), @p1='?', @p2='?', @p3='?', @p4='?', @p5='?', @p6='?' (DbType = DateTime), @p7='?', @p8='?', @p9='?', @p10='?', @p11='?', @p12='?' (DbType = DateTime), @p13='?', @p14='?', @p15='?', @p16='?', @p17='?', @p18='?' (DbType = DateTime), @p19='?', @p20='?', @p21='?', @p22='?', @p23='?', @p24='?' (DbType = DateTime), @p25='?', @p26='?', @p27='?', @p28='?', @p29='?'], CommandType='Text', CommandTimeout='30']
+      INSERT INTO equipment ("CreatedAtUtc", "ExternalReference", "Name", "OperationalStatus", "TelemetrySource", "Type")
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5)
+      RETURNING "Id";
+      INSERT INTO equipment ("CreatedAtUtc", "ExternalReference", "Name", "OperationalStatus", "TelemetrySource", "Type")
+      VALUES (@p6, @p7, @p8, @p9, @p10, @p11)
+      RETURNING "Id";
+      INSERT INTO equipment ("CreatedAtUtc", "ExternalReference", "Name", "OperationalStatus", "TelemetrySource", "Type")
+      VALUES (@p12, @p13, @p14, @p15, @p16, @p17)
+      RETURNING "Id";
+      INSERT INTO equipment ("CreatedAtUtc", "ExternalReference", "Name", "OperationalStatus", "TelemetrySource", "Type")
+      VALUES (@p18, @p19, @p20, @p21, @p22, @p23)
+      RETURNING "Id";
+      INSERT INTO equipment ("CreatedAtUtc", "ExternalReference", "Name", "OperationalStatus", "TelemetrySource", "Type")
+      VALUES (@p24, @p25, @p26, @p27, @p28, @p29)
+      RETURNING "Id";
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://localhost:5080
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\AI_Projects\WMS\opentcs\.claude\worktrees\warehouseops-ai-mvp-8a256f\warehouseops-ai\src\WarehouseOps.Web
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT e."Id", e."ExternalReference", e."Name", e."Type", e."OperationalStatus"::text, e."TelemetrySource", e."CreatedAtUtc"
+      FROM equipment AS e
+      ORDER BY e."ExternalReference"
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__id_0='?'], CommandType='Text', CommandTimeout='30']
+      SELECT e."Id", e."ExternalReference", e."Name", e."Type", e."OperationalStatus"::text, e."TelemetrySource", e."CreatedAtUtc"
+      FROM equipment AS e
+      WHERE e."ExternalReference" = @__id_0
+      LIMIT 1
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__id_0='?'], CommandType='Text', CommandTimeout='30']
+      SELECT e."Id", e."ExternalReference", e."Name", e."Type", e."OperationalStatus"::text, e."TelemetrySource", e."CreatedAtUtc"
+      FROM equipment AS e
+      WHERE e."ExternalReference" = @__id_0
+      LIMIT 1

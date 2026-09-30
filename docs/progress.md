@@ -7,7 +7,7 @@ Status values: TODO, IN PROGRESS, VERIFIED, BLOCKED, DEFERRED
 |---|---|---|
 | Inspect environment | VERIFIED | See docs/assumptions.md |
 | Solution + ASP.NET Core app (net9.0) | VERIFIED | `dotnet build`: 0 errors |
-| PostgreSQL + EF Core + migration `InitialFoundation` | VERIFIED | Applied automatically at startup against Docker Postgres 17 |
+| PostgreSQL + EF Core + migration `InitialFoundation` | VERIFIED | Applied automatically at startup against local PostgreSQL 18 (switched from Docker) |
 | Equipment + TransportTask models | VERIFIED | tables `equipment`, `transport_task` exist |
 | `ITransportSystemAdapter` + `DemoTransportAdapter` | VERIFIED | 4 xUnit tests pass |
 | `OpenTcsAdapter` (v8 web API, read-only) | IN PROGRESS | Compiles; NOT run against a live kernel |
