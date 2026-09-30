@@ -19,7 +19,7 @@ public record CopilotAnswer(string Summary, List<string> Observations, List<stri
 
 public record CopilotStatus(bool ServiceReachable, bool OllamaReachable, bool ModelAvailable, string? Model);
 
-public enum CopilotCallResult { Ok, Unavailable, BadOutput }
+public enum CopilotCallResult { Ok, Unavailable, Timeout, Busy, BadOutput }
 
 public record CopilotCall(CopilotCallResult Result, CopilotAnswer? Answer, string? Error);
 
@@ -34,14 +34,21 @@ public class CopilotClient(HttpClient http)
         {
             using var res = await http.PostAsJsonAsync("copilot/ask", request, Json, ct);
             if (res.StatusCode == HttpStatusCode.ServiceUnavailable) return new(CopilotCallResult.Unavailable, null, await Detail(res));
+            if (res.StatusCode == HttpStatusCode.GatewayTimeout) return new(CopilotCallResult.Timeout, null, await Detail(res));
+            if ((int)res.StatusCode == 429) return new(CopilotCallResult.Busy, null, await Detail(res));
             if (res.StatusCode == HttpStatusCode.BadGateway) return new(CopilotCallResult.BadOutput, null, await Detail(res));
             res.EnsureSuccessStatusCode();
             var answer = await res.Content.ReadFromJsonAsync<CopilotAnswer>(Json, ct);
             return answer is null ? new(CopilotCallResult.BadOutput, null, "Empty response from AI service.") : new(CopilotCallResult.Ok, answer, null);
         }
-        catch (Exception ex) when (ex is HttpRequestException or JsonException || (ex is TaskCanceledException && !ct.IsCancellationRequested))
+        catch (TaskCanceledException) when (!ct.IsCancellationRequested)
         {
-            return new(CopilotCallResult.Unavailable, null, ex is TaskCanceledException ? "The AI service did not answer in time." : ex.Message);
+            // Our own HttpClient timeout elapsed: the service is reachable but did not answer in time.
+            return new(CopilotCallResult.Timeout, null, "The AI service did not answer in time. The local model is probably too slow or short of memory right now.");
+        }
+        catch (Exception ex) when (ex is HttpRequestException or JsonException)
+        {
+            return new(CopilotCallResult.Unavailable, null, ex.Message);
         }
     }
 

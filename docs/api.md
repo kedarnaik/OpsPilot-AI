@@ -44,7 +44,7 @@ Example ingest body:
 ## AI copilot
 | Method | Path | Notes |
 |---|---|---|
-| POST | `/api/copilot/ask` | Body `{ "question": "...", "incidentId": 3 }` (`incidentId` optional; equipment can be named in the question). 200 answer, 400 invalid, 404 unknown incident, 502 unusable model output, 503 AI unavailable |
+| POST | `/api/copilot/ask` | Body `{ "question": "...", "incidentId": 3 }` (`incidentId` optional; equipment can be named in the question). 200 answer, 400 invalid, 404 unknown incident, 429 another question is still being answered, 502 unusable model output, 503 AI unavailable (Ollama not reachable), 504 timed out (Ollama running but too slow). Cancelling the HTTP request stops generation |
 | GET | `/api/copilot/status` | Python service, Ollama and model availability |
 | GET | `/api/copilot/sessions?incidentId=&limit=10` | Question history |
 

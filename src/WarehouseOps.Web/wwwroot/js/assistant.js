@@ -53,28 +53,64 @@ function renderAnswer(a) {
     (a.equipmentId ? ' · equipment ' + a.equipmentId : '') + (a.incidentId ? ' · incident #' + a.incidentId : '');
 }
 
+// One message for every failure: what happened, why, and what still works. No duplicated prefixes.
+function problemText(status, p) {
+  const title = p.title || ('Request failed (HTTP ' + status + ')');
+  const detail = p.detail ? ': ' + p.detail : '';
+  const tail = (status === 503 || status === 504) ? ' Telemetry, anomalies and incidents keep working.' : '';
+  return title + detail + tail;
+}
+
+const EXPECTED_MIN = '2 to 4 minutes', GIVE_UP_AFTER_S = 280;
+let controller = null, timer = null;
+
+function startWaiting() {
+  const started = Date.now();
+  const waiting = document.getElementById('waiting');
+  const tick = () => {
+    const s = Math.floor((Date.now() - started) / 1000);
+    waiting.textContent = 'Waiting for the local model… ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + ' elapsed. '
+      + 'On this machine an answer usually takes ' + EXPECTED_MIN + ' and it gives up after about ' + Math.floor(GIVE_UP_AFTER_S / 60) + ':' + String(GIVE_UP_AFTER_S % 60).padStart(2, '0') + '. You can cancel.';
+  };
+  tick(); timer = setInterval(tick, 1000);
+  waiting.classList.remove('d-none');
+  document.getElementById('cancelBtn').classList.remove('d-none');
+}
+
+function stopWaiting() {
+  clearInterval(timer); timer = null; controller = null;
+  document.getElementById('waiting').classList.add('d-none');
+  document.getElementById('cancelBtn').classList.add('d-none');
+  document.getElementById('askBtn').disabled = false;
+}
+
 async function ask() {
+  if (controller) return;   // one question at a time, also in the page
   const question = q.value.trim();
   if (!question) { showUnavailable('Type a question first.'); return; }
-  const btn = document.getElementById('askBtn'); btn.disabled = true;
-  document.getElementById('waiting').classList.remove('d-none');
+  document.getElementById('askBtn').disabled = true;
+  showUnavailable('');
+  controller = new AbortController();
+  startWaiting();
   try {
-    const res = await fetch('/api/copilot/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    const res = await fetch('/api/copilot/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: controller.signal,
       body: JSON.stringify({ question, incidentId: incidentSelect.value ? Number(incidentSelect.value) : null }) });
     if (res.ok) { renderAnswer(await res.json()); loadHistory(); }
     else {
       let p = {}; try { p = await res.json(); } catch { /* ignore */ }
-      if (res.status === 503) showUnavailable('AI service unavailable. ' + (p.detail || '') + ' Telemetry, anomalies and incidents keep working.');
-      else showUnavailable((p.title || 'Request failed') + (p.detail ? ': ' + p.detail : '') + ' (HTTP ' + res.status + ')');
+      showUnavailable(problemText(res.status, p));
       document.getElementById('result').classList.add('d-none');
       document.getElementById('placeholder').classList.remove('d-none');
     }
   } catch (e) {
-    showUnavailable('Cannot reach the server (' + e.message + ').');
+    if (e.name === 'AbortError') showUnavailable('Cancelled. The model was told to stop; you can ask again.');
+    else showUnavailable('Cannot reach the server (' + e.message + ').');
   } finally {
-    btn.disabled = false; document.getElementById('waiting').classList.add('d-none');
+    stopWaiting();
   }
 }
+
+document.getElementById('cancelBtn').addEventListener('click', () => { if (controller) controller.abort(); });
 
 async function loadStatus() {
   const badge = document.getElementById('aiStatus');

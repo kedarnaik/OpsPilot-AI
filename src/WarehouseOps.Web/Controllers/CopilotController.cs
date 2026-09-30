@@ -21,6 +21,8 @@ public class CopilotController(CopilotService copilot, CopilotClient client, War
             CopilotOutcome.Ok => Ok(r.Answer),
             CopilotOutcome.Invalid => BadRequest(new ProblemDetails { Title = r.Error, Status = 400 }),
             CopilotOutcome.NotFound => NotFound(new ProblemDetails { Title = r.Error, Status = 404 }),
+            CopilotOutcome.TimedOut => StatusCode(504, new ProblemDetails { Title = "AI answer timed out", Detail = r.Error, Status = 504 }),
+            CopilotOutcome.Busy => StatusCode(429, new ProblemDetails { Title = "AI is busy", Detail = r.Error, Status = 429 }),
             CopilotOutcome.BadOutput => StatusCode(502, new ProblemDetails { Title = "AI answer could not be used", Detail = r.Error, Status = 502 }),
             _ => StatusCode(503, new ProblemDetails { Title = "AI service unavailable", Detail = r.Error, Status = 503 })
         };

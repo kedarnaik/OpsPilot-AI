@@ -20,6 +20,7 @@
 - **Slow on CPU.** Measured 156 to 207 s per answer on the demo laptop (CPU-only, 0.2 to 2.5 GB free RAM). The evidence set is deliberately small to keep it that low. Free RAM matters most: close browsers before a demo.
 - A 3B model can produce vague or partly wrong wording. The mechanical safeguards (reference checks, read-only, isolation) do not make the text correct; operators must verify against the cited records.
 - Observed weak or failed answers (see docs/copilot.md): one vague answer with a copied placeholder (fixed by filtering), one fleet question that hit the answer-length budget and returned a clear 502. Fleet-wide questions were less reliable than incident questions.
+- Only one copilot question can run at a time (a second gets HTTP 429), because Ollama generates one answer at a time.
 - Keyword retrieval only; a differently worded question may miss a relevant SOP.
 - The prompt-injection test was a single live run (see docs/copilot.md); it is not a security guarantee.
 - The three SOP documents are illustrative demo text, not real procedures.

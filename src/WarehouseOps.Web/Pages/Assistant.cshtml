@@ -17,7 +17,8 @@
             <textarea id="question" class="form-control form-control-sm mb-2" rows="3" maxlength="500" placeholder="e.g. Why is AMR-004 running slower than normal?"></textarea>
             <div class="d-flex align-items-center gap-2">
                 <button id="askBtn" class="btn btn-sm btn-primary" type="button">Ask</button>
-                <span id="waiting" class="small text-muted d-none">Waiting for the local model. On a CPU-only machine this can take a minute…</span>
+                <button id="cancelBtn" class="btn btn-sm btn-outline-secondary d-none" type="button">Cancel</button>
+                <span id="waiting" class="small text-muted d-none" role="status" aria-live="polite"></span>
             </div>
 
             <div class="small text-muted mt-3 mb-1">Suggested questions</div>

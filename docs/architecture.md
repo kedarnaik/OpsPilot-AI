@@ -46,7 +46,10 @@ Rule of thumb: **the database is the source of truth for application records; th
 | Failure | Behaviour |
 |---|---|
 | Python service down | Telemetry still stored; anomaly status shows Unavailable (never a false "None"); health = Degraded; copilot = unavailable |
-| Ollama down or too slow | Copilot returns "AI service unavailable"; no answer is invented; nothing else is affected |
+| Ollama down | Copilot returns HTTP 503 "AI service unavailable"; no answer is invented; nothing else is affected |
+| Ollama running but too slow | HTTP 504 "AI answer timed out" (280 s), clearly not reported as unavailable |
+| Second question while one runs | HTTP 429 immediately; Ollama is single-threaded, so queueing would only cause timeouts |
+| User cancels or leaves the page | The request is cancelled end to end and Ollama stops generating (about 2 s measured) |
 | Model returns unusable output | HTTP 502 "AI answer could not be used"; nothing is stored |
 | PostgreSQL down | `/api/health` returns 503; the generator logs and retries at the next tick, no crash |
 | openTCS down (when enabled) | Health shows NOT CONNECTED; KPIs derived from it show Unavailable |

@@ -128,11 +128,19 @@ class _FailingClient:
         raise self.exc
 
 
-@pytest.mark.parametrize("exc", [httpx.ConnectError("refused"), httpx.ReadTimeout("slow"), httpx.ConnectTimeout("t")])
-def test_ollama_down_or_slow_maps_to_unavailable(monkeypatch, exc):
+@pytest.mark.parametrize("exc", [httpx.ConnectError("refused"), httpx.ConnectTimeout("t"), httpx.RemoteProtocolError("x")])
+def test_ollama_unreachable_maps_to_unavailable(monkeypatch, exc):
     monkeypatch.setattr(copilot.httpx, "post", _FailingClient(exc))
     with pytest.raises(copilot.OllamaUnavailable):
         copilot.call_ollama([{"role": "user", "content": "hi"}])
+
+
+@pytest.mark.parametrize("exc", [httpx.ReadTimeout("slow"), httpx.WriteTimeout("slow"), httpx.PoolTimeout("slow")])
+def test_ollama_running_but_slow_maps_to_timeout_not_unavailable(monkeypatch, exc):
+    monkeypatch.setattr(copilot.httpx, "post", _FailingClient(exc))
+    with pytest.raises(copilot.OllamaTimeout) as info:
+        copilot.call_ollama([{"role": "user", "content": "hi"}])
+    assert "Ollama is running" in str(info.value) and "unavailable" not in str(info.value).lower()
 
 
 def test_missing_model_maps_to_unavailable(monkeypatch):
@@ -141,22 +149,41 @@ def test_missing_model_maps_to_unavailable(monkeypatch):
         copilot.call_ollama([])
 
 
+def _async_raises(exc):
+    async def boom(messages):
+        raise exc
+    return boom
+
+
+def _async_returns(raw):
+    async def ok(messages):
+        return raw
+    return ok
+
+
 def test_http_endpoint_returns_503_when_ollama_is_down_and_never_a_fake_answer(monkeypatch):
-    monkeypatch.setattr(copilot.httpx, "post", _FailingClient(httpx.ConnectError("refused")))
+    monkeypatch.setattr(copilot, "call_ollama_async", _async_raises(copilot.OllamaUnavailable("Ollama did not respond (ConnectError).")))
     res = client.post("/copilot/ask", json={"question": "why?", "evidence": EVIDENCE})
     assert res.status_code == 503
     body = res.json()
-    assert "AI service unavailable" in body["detail"] and "summary" not in body
+    assert body["detail"] == "Ollama did not respond (ConnectError)."   # no duplicated "AI service unavailable" prefix
+    assert "summary" not in body
+
+
+def test_http_endpoint_returns_504_when_ollama_is_running_but_too_slow(monkeypatch):
+    monkeypatch.setattr(copilot, "call_ollama_async", _async_raises(copilot.OllamaTimeout("The local model did not finish within 280 s.")))
+    res = client.post("/copilot/ask", json={"question": "why?", "evidence": EVIDENCE})
+    assert res.status_code == 504 and "did not finish" in res.json()["detail"] and "summary" not in res.json()
 
 
 def test_http_endpoint_returns_502_for_garbage_model_output(monkeypatch):
-    monkeypatch.setattr(copilot, "call_ollama", lambda m: "definitely not json")
+    monkeypatch.setattr(copilot, "call_ollama_async", _async_returns("definitely not json"))
     res = client.post("/copilot/ask", json={"question": "why?", "evidence": EVIDENCE})
     assert res.status_code == 502
 
 
 def test_http_endpoint_happy_path_uses_camel_case(monkeypatch):
-    monkeypatch.setattr(copilot, "call_ollama", lambda m: good_answer())
+    monkeypatch.setattr(copilot, "call_ollama_async", _async_returns(good_answer()))
     res = client.post("/copilot/ask", json={"question": "why?", "equipmentId": "AMR-004", "incidentId": 4, "evidence": EVIDENCE})
     assert res.status_code == 200
     body = res.json()
@@ -245,3 +272,64 @@ def test_finished_answer_is_returned_unchanged(monkeypatch):
     ok = {"message": {"content": "{}"}, "done_reason": "stop"}
     monkeypatch.setattr(copilot.httpx, "post", lambda *a, **k: httpx.Response(200, json=ok, request=httpx.Request("POST", "http://x")))
     assert copilot.call_ollama([]) == "{}"
+
+
+# ---- one question at a time, and recovery after failures ----
+BODY = {"question": "why?", "equipmentId": "AMR-004", "incidentId": 4, "evidence": EVIDENCE}
+
+
+def test_second_question_is_rejected_while_one_is_running_then_accepted_again(monkeypatch):
+    import asyncio
+
+    async def scenario():
+        gate = asyncio.Event()
+
+        async def slow(messages):
+            await gate.wait()
+            return good_answer()
+
+        monkeypatch.setattr(copilot, "call_ollama_async", slow)
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://t") as c:
+            first = asyncio.create_task(c.post("/copilot/ask", json=BODY))
+            await asyncio.sleep(0.3)
+            second = await c.post("/copilot/ask", json=BODY)
+            gate.set()
+            first_res = await first
+            monkeypatch.setattr(copilot, "call_ollama_async", _async_returns(good_answer()))
+            third = await c.post("/copilot/ask", json=BODY)
+        return second.status_code, second.json()["detail"], first_res.status_code, third.status_code
+
+    second_code, detail, first_code, third_code = asyncio.run(scenario())
+    assert (second_code, first_code, third_code) == (429, 200, 200)
+    assert "still being answered" in detail
+
+
+@pytest.mark.parametrize("exc, code", [(copilot.OllamaTimeout("slow"), 504), (copilot.OllamaUnavailable("down"), 503), (copilot.InvalidModelOutput("bad"), 502)])
+def test_failures_release_the_single_question_slot(monkeypatch, exc, code):
+    monkeypatch.setattr(copilot, "call_ollama_async", _async_raises(exc))
+    assert client.post("/copilot/ask", json=BODY).status_code == code
+    monkeypatch.setattr(copilot, "call_ollama_async", _async_returns(good_answer()))
+    assert client.post("/copilot/ask", json=BODY).status_code == 200
+
+
+def test_cancelled_generation_releases_the_slot():
+    import asyncio
+
+    async def scenario():
+        started = asyncio.Event()
+
+        async def hang(messages):
+            started.set()
+            await asyncio.sleep(3600)
+
+        copilot_call = copilot.call_ollama_async
+        copilot.call_ollama_async = hang
+        try:
+            task = asyncio.create_task(copilot.ask_async(CopilotRequest.model_validate(BODY)))
+            await started.wait()
+            task.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await task
+        finally:
+            copilot.call_ollama_async = copilot_call
+    asyncio.run(scenario())

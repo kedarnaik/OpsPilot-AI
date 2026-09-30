@@ -277,6 +277,41 @@ public class CopilotServiceTests
         Assert.Equal(CopilotOutcome.BadOutput, (await b.AskAsync("Why is AMR-004 slow?", null, null, default)).Outcome);
     }
 
+    [Fact]
+    public async Task Python504_IsATimeout_NotUnavailable_AndNothingIsStored()
+    {
+        var (svc, db, _) = Create(_ => Json(HttpStatusCode.GatewayTimeout, new { detail = "The local model did not finish within 280 s." }));
+        var r = await svc.AskAsync("Why is AMR-004 slow?", null, null, default);
+        Assert.Equal(CopilotOutcome.TimedOut, r.Outcome);
+        Assert.Contains("did not finish", r.Error);
+        Assert.Empty(db.CopilotSessions);
+    }
+
+    [Fact]
+    public async Task Python429_MeansBusy()
+    {
+        var (svc, _, _) = Create(_ => Json((HttpStatusCode)429, new { detail = "Another question is still being answered." }));
+        var r = await svc.AskAsync("Why is AMR-004 slow?", null, null, default);
+        Assert.Equal(CopilotOutcome.Busy, r.Outcome);
+        Assert.Contains("still being answered", r.Error);
+    }
+
+    [Fact]
+    public async Task OurOwnHttpClientTimeout_IsATimeout_NotUnavailable()
+    {
+        var (svc, _, _) = Create(_ => throw new TaskCanceledException("HttpClient.Timeout elapsed"));
+        Assert.Equal(CopilotOutcome.TimedOut, (await svc.AskAsync("Why is AMR-004 slow?", null, null, default)).Outcome);
+    }
+
+    [Fact]
+    public async Task CallerCancellation_IsNotReportedAsTimeoutOrFailure()
+    {
+        var (svc, _, _) = Create(_ => throw new TaskCanceledException("cancelled"));
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => svc.AskAsync("Why is AMR-004 slow?", null, null, cts.Token));
+    }
+
     [Theory]
     [InlineData(null)] [InlineData("")] [InlineData("   ")]
     public async Task EmptyQuestion_IsInvalid(string? q)

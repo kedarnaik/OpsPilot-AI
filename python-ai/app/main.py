@@ -1,7 +1,8 @@
 """FastAPI anomaly service. Bind to localhost only: uvicorn app.main:app --host 127.0.0.1 --port 8000"""
+import asyncio
 from dataclasses import asdict
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 
 from . import anomaly, copilot
 from .schemas import CopilotAnswer, CopilotRequest, EvaluateRequest, EvaluateResponse
@@ -33,12 +34,41 @@ def copilot_status() -> dict:
     return copilot.status()
 
 
+# Ollama runs one generation at a time. A second question would only queue behind the first and time out, so only one
+# is accepted at once (single event loop: a plain flag is enough).
+_question_running = False
+
+
 @app.post("/copilot/ask", response_model=CopilotAnswer, response_model_by_alias=True)
-def copilot_ask(req: CopilotRequest) -> CopilotAnswer:
-    """Read-only: summarises the supplied evidence with a local model. 503 if the AI is unavailable, 502 if its output is unusable."""
+async def copilot_ask(req: CopilotRequest, request: Request) -> CopilotAnswer:
+    """Read-only: summarises the supplied evidence with a local model.
+
+    503 Ollama unreachable or model missing; 504 Ollama running but too slow; 502 unusable model output;
+    429 another question is still being answered. If the caller disconnects (Cancel, page closed), generation is stopped.
+    """
+    global _question_running
+    if _question_running:
+        raise HTTPException(status_code=429, detail="Another question is still being answered. Wait for it to finish, or cancel it first.")
+    _question_running = True
+    task = asyncio.create_task(copilot.ask_async(req))
     try:
-        return copilot.ask(req)
-    except copilot.OllamaUnavailable as ex:
-        raise HTTPException(status_code=503, detail=f"AI service unavailable: {ex}") from ex
-    except copilot.InvalidModelOutput as ex:
-        raise HTTPException(status_code=502, detail=str(ex)) from ex
+        while True:
+            done, _ = await asyncio.wait({task}, timeout=1.0)
+            if done:
+                break
+            if await request.is_disconnected():
+                task.cancel()   # closes the connection to Ollama, which then stops generating
+                raise HTTPException(status_code=499, detail="Cancelled by the caller.")
+        try:
+            return task.result()
+        except copilot.OllamaTimeout as ex:
+            raise HTTPException(status_code=504, detail=str(ex)) from ex
+        except copilot.OllamaUnavailable as ex:
+            raise HTTPException(status_code=503, detail=str(ex)) from ex
+        except copilot.InvalidModelOutput as ex:
+            raise HTTPException(status_code=502, detail=str(ex)) from ex
+    finally:
+        if not task.done():
+            task.cancel()
+        await asyncio.gather(task, return_exceptions=True)   # let cancellation finish before accepting the next question
+        _question_running = False

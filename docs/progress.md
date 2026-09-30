@@ -88,3 +88,13 @@ Status values: TODO, IN PROGRESS, VERIFIED, BLOCKED, DEFERRED
 | Tablet layout / automated UI smoke tests | NOT VERIFIED | |
 
 STOP: development is stopped after Day 5 as instructed.
+
+## Post-Day-5 fix: copilot waiting state and error messages (requested after testing the Assistant page)
+| Item | Status | Notes |
+|---|---|---|
+| Diagnosis of "stuck on Waiting for the local model" | VERIFIED | Not a hang: overlapping asks queued behind each other in Ollama (single-threaded) and two hit the 280 s timeout; page had no timer or cancel |
+| Timeout reported as "unavailable", with duplicated text | FIXED | 504 "AI answer timed out" vs 503 "AI service unavailable"; single clean message; live-tested with a forced 12 s limit |
+| One question at a time | FIXED | HTTP 429 immediately for a second ask; slot released after success, failure or cancel (pytest + live) |
+| Cancel button, elapsed timer, realistic wording | FIXED | Driven in the browser: timer advances, Cancel resets the page |
+| Cancel stops the model | VERIFIED | Ollama idle 2 s after cancel with `num_batch` 128 (about 70 s before) |
+| Tests | VERIFIED | 139 .NET, 84 Python, all passing |

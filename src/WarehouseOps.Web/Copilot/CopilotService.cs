@@ -5,7 +5,7 @@ using WarehouseOps.Web.Domain;
 
 namespace WarehouseOps.Web.Copilot;
 
-public enum CopilotOutcome { Ok, Invalid, NotFound, Unavailable, BadOutput }
+public enum CopilotOutcome { Ok, Invalid, NotFound, Unavailable, TimedOut, Busy, BadOutput }
 
 public record CopilotResult(CopilotOutcome Outcome, string? Error, CopilotAnswerDto? Answer);
 
@@ -55,6 +55,13 @@ public class CopilotService(EvidenceRetriever retriever, CopilotClient client, W
             log.LogWarning("AI service unavailable: {Error}", call.Error);
             return new(CopilotOutcome.Unavailable, call.Error ?? "The AI service is not reachable.", null);
         }
+        if (call.Result == CopilotCallResult.Timeout)
+        {
+            log.LogWarning("AI answer timed out: {Error}", call.Error);
+            return new(CopilotOutcome.TimedOut, call.Error ?? "The local model did not finish in time.", null);
+        }
+        if (call.Result == CopilotCallResult.Busy)
+            return new(CopilotOutcome.Busy, call.Error ?? "Another question is still being answered.", null);
         if (call.Result == CopilotCallResult.BadOutput)
             return new(CopilotOutcome.BadOutput, call.Error ?? "The AI service returned an unusable answer.", null);
 

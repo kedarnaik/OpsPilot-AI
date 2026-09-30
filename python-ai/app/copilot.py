@@ -53,7 +53,11 @@ ANSWER_SCHEMA = {
 
 
 class OllamaUnavailable(Exception):
-    """Ollama cannot be reached, timed out, or the model is not installed."""
+    """Ollama cannot be reached or the model is not installed."""
+
+
+class OllamaTimeout(Exception):
+    """Ollama is running but did not finish in time (slow CPU, low memory, or a queue of earlier requests)."""
 
 
 class InvalidModelOutput(Exception):
@@ -114,19 +118,27 @@ def build_messages(req: CopilotRequest) -> list[dict]:
     return [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": user}]
 
 
-def call_ollama(messages: list[dict]) -> str:
-    """Returns the raw model text. Raises OllamaUnavailable on any connectivity or model problem."""
-    payload = {
+def _payload(messages: list[dict]) -> dict:
+    return {
         "model": OLLAMA_MODEL,
         "messages": messages,
         "stream": False,
         "format": ANSWER_SCHEMA,
-        "options": {"temperature": 0.2, "num_ctx": 3072, "num_predict": 450}, "keep_alive": "30m",
+        # num_batch 128: Ollama only notices a cancelled request between prompt batches; 512-token batches took about a minute to stop on this CPU.
+        "options": {"temperature": 0.2, "num_ctx": 3072, "num_predict": 450, "num_batch": 128}, "keep_alive": "30m",
     }
-    try:
-        res = httpx.post(f"{OLLAMA_URL}/api/chat", json=payload, timeout=OLLAMA_TIMEOUT_SECONDS)
-    except (httpx.ConnectError, httpx.ConnectTimeout, httpx.ReadTimeout, httpx.WriteTimeout, httpx.PoolTimeout, httpx.RemoteProtocolError) as ex:
-        raise OllamaUnavailable(f"Ollama did not respond ({type(ex).__name__}).") from ex
+
+
+def _map_transport_error(ex: Exception) -> Exception:
+    """Timeouts mean 'running but too slow'; everything else means 'cannot be reached'."""
+    if isinstance(ex, (httpx.ReadTimeout, httpx.WriteTimeout, httpx.PoolTimeout)):
+        return OllamaTimeout(
+            f"The local model did not finish within {OLLAMA_TIMEOUT_SECONDS:.0f} s. Ollama is running, but this machine is "
+            "too slow or short of memory for this question right now. Close other apps and try again, or ask a narrower question.")
+    return OllamaUnavailable(f"Ollama did not respond ({type(ex).__name__}).")
+
+
+def _unwrap(res: httpx.Response) -> str:
     if res.status_code == 404:
         raise OllamaUnavailable(f"Model '{OLLAMA_MODEL}' is not installed in Ollama.")
     if res.status_code >= 400:
@@ -139,6 +151,29 @@ def call_ollama(messages: list[dict]) -> str:
     if body.get("done_reason") == "length":
         raise InvalidModelOutput("The model ran out of its answer budget before finishing; try a narrower question.")
     return content
+
+
+_TRANSPORT_ERRORS = (httpx.ConnectError, httpx.ConnectTimeout, httpx.ReadTimeout, httpx.WriteTimeout, httpx.PoolTimeout,
+                     httpx.RemoteProtocolError)
+
+
+def call_ollama(messages: list[dict]) -> str:
+    """Blocking call. Returns the raw model text. Raises OllamaUnavailable / OllamaTimeout / InvalidModelOutput."""
+    try:
+        res = httpx.post(f"{OLLAMA_URL}/api/chat", json=_payload(messages), timeout=OLLAMA_TIMEOUT_SECONDS)
+    except _TRANSPORT_ERRORS as ex:
+        raise _map_transport_error(ex) from ex
+    return _unwrap(res)
+
+
+async def call_ollama_async(messages: list[dict]) -> str:
+    """Cancellable call: cancelling the awaiting task closes the connection, and Ollama then stops generating."""
+    try:
+        async with httpx.AsyncClient(timeout=OLLAMA_TIMEOUT_SECONDS) as client:
+            res = await client.post(f"{OLLAMA_URL}/api/chat", json=_payload(messages))
+    except _TRANSPORT_ERRORS as ex:
+        raise _map_transport_error(ex) from ex
+    return _unwrap(res)
 
 
 # Small models sometimes copy prompt placeholders (or earlier prompt wording) back verbatim; drop those.
@@ -157,8 +192,18 @@ def _clean_list(items: list[str]) -> list[str]:
 
 
 def ask(req: CopilotRequest, generate: Callable[[list[dict]], str] | None = None) -> CopilotAnswer:
-    allowed = {e.id for e in req.evidence}
     raw = (generate or call_ollama)(build_messages(req))  # resolved at call time so tests can replace call_ollama
+    return finish(req, raw)
+
+
+async def ask_async(req: CopilotRequest) -> CopilotAnswer:
+    raw = await call_ollama_async(build_messages(req))  # resolved at call time so tests can replace it
+    return finish(req, raw)
+
+
+def finish(req: CopilotRequest, raw: str) -> CopilotAnswer:
+    """Validate and clean the raw model text. Never invents content."""
+    allowed = {e.id for e in req.evidence}
     try:
         parsed = _LlmAnswer.model_validate(json.loads(raw))
     except (ValueError, ValidationError) as ex:
