@@ -1,5 +1,7 @@
 # OpsPilot AI
 
+![OpsPilot AI product overview: fleet dashboard, anomaly detection, incident workflow and AI copilot](docs/media/product-overview.gif)
+
 A local-first portfolio demo: an operations dashboard for a small fleet of simulated warehouse vehicles, with telemetry,
 explainable anomaly detection, an incident workflow, and a read-only AI copilot that answers only from stored evidence.
 
