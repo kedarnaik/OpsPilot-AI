@@ -1,6 +1,6 @@
 # SOP-001 Elevated motor temperature (DEMO document)
 
-Scope: demonstration procedure for the WarehouseOps AI simulation. It is illustrative and is not a manufacturer or safety instruction.
+Scope: demonstration procedure for the OpsPilot AI simulation. It is illustrative and is not a manufacturer or safety instruction.
 
 ## When it applies
 A vehicle reports a motor temperature at or above the configured warning limit, or a rolling-baseline temperature rise, or vibration rising together with temperature.

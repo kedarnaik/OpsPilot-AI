@@ -1,8 +1,0 @@
-<Solution>
-  <Folder Name="/src/">
-    <Project Path="src/WarehouseOps.Web/WarehouseOps.Web.csproj" />
-  </Folder>
-  <Folder Name="/tests/">
-    <Project Path="tests/WarehouseOps.Tests/WarehouseOps.Tests.csproj" />
-  </Folder>
-</Solution>

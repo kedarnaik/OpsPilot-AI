@@ -1,6 +1,6 @@
 # SOP-002 Repeated stops, retries and slow tasks (DEMO document)
 
-Scope: demonstration procedure for the WarehouseOps AI simulation. It is illustrative only.
+Scope: demonstration procedure for the OpsPilot AI simulation. It is illustrative only.
 
 ## When it applies
 A vehicle shows a stop/retry count at or above the warning limit, several task durations above the delay limit, or is described as running slower than normal.

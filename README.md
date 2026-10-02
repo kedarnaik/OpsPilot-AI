@@ -1,4 +1,4 @@
-# WarehouseOps AI
+# OpsPilot AI
 
 A local-first portfolio demo: an operations dashboard for a small fleet of simulated warehouse vehicles, with telemetry,
 explainable anomaly detection, an incident workflow, and a read-only AI copilot that answers only from stored evidence.
@@ -54,7 +54,7 @@ cd python-ai
 # Terminal 2: web app (applies migrations and seeds on startup; never deletes data)
 Get-Content .env | ? { $_ -match '^ConnectionStrings__Default=' } | % { $env:ConnectionStrings__Default = $_.Split('=',2)[1] }
 $env:ASPNETCORE_ENVIRONMENT = "Development"     # enables Swagger and the demo scenario routes
-dotnet run --project src/WarehouseOps.Web --no-launch-profile
+dotnet run --project src/OpsPilot.Web --no-launch-profile
 ```
 Ollama runs as its own background app. Open **http://localhost:5080/** (Swagger: http://localhost:5080/swagger).
 Check http://localhost:5080/api/health: it reports database, transport mode, anomaly detector and copilot status.
@@ -70,8 +70,8 @@ Full 5-minute script: [docs/demo-script.md](docs/demo-script.md).
 
 ## Tests (all were executed; results are in docs/progress.md)
 ```powershell
-dotnet test                                                        # 135 .NET tests
-cd python-ai; .\.venv\Scripts\python.exe -m pytest                 # 75 Python tests (no Ollama needed)
+dotnet test                                                        # 139 .NET tests
+cd python-ai; .\.venv\Scripts\python.exe -m pytest                 # 84 Python tests (no Ollama needed)
 ```
 
 ## Resetting demo data

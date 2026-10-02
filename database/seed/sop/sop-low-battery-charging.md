@@ -1,6 +1,6 @@
 # SOP-003 Low battery and charging behaviour (DEMO document)
 
-Scope: demonstration procedure for the WarehouseOps AI simulation. It is illustrative only.
+Scope: demonstration procedure for the OpsPilot AI simulation. It is illustrative only.
 
 ## When it applies
 A vehicle reports battery at or below the warning limit, drains faster than its peers, or does not gain charge while at the charging area.

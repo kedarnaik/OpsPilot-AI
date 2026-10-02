@@ -7,7 +7,7 @@ from fastapi import FastAPI, HTTPException, Request
 from . import anomaly, copilot
 from .schemas import CopilotAnswer, CopilotRequest, EvaluateRequest, EvaluateResponse
 
-app = FastAPI(title="WarehouseOps anomaly service", version=anomaly.DETECTOR_VERSION)
+app = FastAPI(title="OpsPilot anomaly service", version=anomaly.DETECTOR_VERSION)
 
 
 @app.get("/health")

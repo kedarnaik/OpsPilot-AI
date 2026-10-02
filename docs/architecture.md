@@ -27,7 +27,7 @@ Five processes at runtime: the web app, the Python service, PostgreSQL, Ollama a
 Rule of thumb: **the database is the source of truth for application records; the model only rephrases retrieved records.**
 
 ## Key decisions (and trade-offs)
-- **Two .NET projects instead of four** (`WarehouseOps.Web`, `WarehouseOps.Tests`). Domain, data, services and transport are folders inside the web project. Less ceremony for a five-day MVP; the folder boundaries make a later split straightforward.
+- **Two .NET projects instead of four** (`OpsPilot.Web`, `OpsPilot.Tests`). Domain, data, services and transport are folders inside the web project. Less ceremony for a five-day MVP; the folder boundaries make a later split straightforward.
 - **Polling, not SignalR.** The dashboard polls every 5 s; simpler and adequate for five vehicles. Disconnections and stale data are shown explicitly.
 - **Narrow telemetry table** (one row per metric) as in the requested model. Simple to chart and to reference as evidence; costs more rows than a wide table (5 rows per reading, about 86,000 rows per vehicle per day at 5 s, pruned after 24 h).
 - **Rules before ML.** Stage A thresholds and rolling statistics are explainable; every result says why. IsolationForest was deferred (docs/anomaly-detection.md).
