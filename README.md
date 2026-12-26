@@ -25,7 +25,7 @@ Details: [docs/architecture.md](docs/architecture.md).
 | AI Assistant | Ask about an incident, one vehicle or the fleet; answers cite retrieved records |
 
 ## Prerequisites (Windows)
-- .NET SDK 9 or newer, Python 3.10+, PostgreSQL 16+ (tested with 18), [Ollama](https://ollama.com) (tested with 0.23).
+- .NET 10 SDK, Python 3.10+, PostgreSQL 16+ (tested with 18), [Ollama](https://ollama.com) (tested with 0.23).
 - About 3 GB of free RAM and a few GB of disk for the model. **Plug the laptop into power and close heavy apps before using the AI**: it runs on the CPU.
 
 ## One-time setup
