@@ -1,6 +1,6 @@
 # Demo script (target five minutes of talking; realistic slot: 6 to 7 minutes)
 
-Audience: hiring panel for a Technical Programme Manager, Fulfilment Technology role. Goal: show a working slice of an
+Audience: anyone evaluating the project. Goal: show a working slice of an
 automated-warehouse operations tool, how it is built, and where the honest limits are.
 
 **Timing, honestly:** the local model needs about 2.5 to 3.5 minutes per answer on this laptop (measured 156 to 207 s). The script

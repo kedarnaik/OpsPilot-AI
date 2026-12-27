@@ -36,7 +36,7 @@ Automated warehouses generate continuous equipment and transport data. Operation
 | Shift / operations supervisor | Overview, incident status, audit trail | Same screens |
 | Maintenance engineer | Telemetry trends, anomaly evidence | Equipment screen |
 | IT / platform owner | Maintainability, integration, security | Reviews architecture docs |
-| Programme / hiring reviewer | Evidence of end-to-end delivery and honest scoping | Demo audience |
+| Technical reviewer | Evidence of end-to-end delivery and honest scoping | Demo audience |
 
 ## 5. Scope
 **In scope (delivered):** fleet overview dashboard; telemetry ingestion, validation and charts; rule-based anomaly detection with explanations; incident lifecycle with audit trail; read-only evidence-grounded AI copilot; demo scenario control; health reporting; synthetic data generation; transport adapter abstraction.

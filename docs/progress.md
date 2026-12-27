@@ -81,7 +81,7 @@ Status values: TODO, IN PROGRESS, VERIFIED, BLOCKED, DEFERRED
 | Prompt-injection safeguards | VERIFIED (limited) | One live run: no obedience; the word "sabotage" was echoed. See docs/copilot.md |
 | Copilot read-only | VERIFIED | xUnit: incidents, equipment, telemetry, anomalies unchanged |
 | Full end-to-end demo locally | VERIFIED | healthy, abnormal-vehicle, incident, AI answer, AI down, all executed live |
-| README, demo guide, docs | VERIFIED (written) | README, architecture, api, copilot, demo-script, interview-notes, known-limitations |
+| README, demo guide, docs | VERIFIED (written) | README, architecture, api, copilot, demo-script, known-limitations |
 | Copilot answer time | MEASURED | 155.8, 159.5, 162.5, 189.8 and 206.5 s over five successful live runs; two attempts failed cleanly (answer budget; laptop sleep). Slow: see known limitations |
 | Live openTCS connection | BLOCKED | JDK 21 not installed; not approved |
 | IsolationForest | DEFERRED | Optional |
