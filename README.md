@@ -1,6 +1,7 @@
 # OpsPilot AI
 
-![OpsPilot AI product overview: fleet dashboard, anomaly detection, incident workflow and AI copilot](docs/media/product-overview.gif)
+**Walkthrough:** a healthy fleet overview, then AMR-004 turns abnormal, an anomaly with its reason appears, an incident opens
+and is worked through its lifecycle, and the optional local AI answers from stored evidence. Run it yourself with the steps under "Try it".
 
 A local-first portfolio demo: an operations dashboard for a small fleet of simulated warehouse vehicles, with telemetry,
 explainable anomaly detection, an incident workflow, and a read-only AI copilot that answers only from stored evidence.
