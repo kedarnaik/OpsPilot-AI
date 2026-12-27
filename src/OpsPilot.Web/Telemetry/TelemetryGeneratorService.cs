@@ -59,7 +59,7 @@ public class TelemetryGeneratorService(
                 }
 
                 db.TelemetryEvents.AddRange(TelemetryIngestService.BuildRows(a.Id, reading));
-                TelemetryValidator.TryParseStatus(reading.OperationalStatus, out var status);
+                _ = TelemetryValidator.TryParseStatus(reading.OperationalStatus, out var status);
                 await db.Equipment.Where(e => e.Id == a.Id)
                     .ExecuteUpdateAsync(s => s.SetProperty(e => e.OperationalStatus, status), ct);
             }

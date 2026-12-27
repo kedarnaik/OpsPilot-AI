@@ -1,0 +1,13 @@
+root = true
+
+[*.cs]
+# Micro-optimisations that would add noise at this demo's scale.
+dotnet_diagnostic.CA1848.severity = none
+dotnet_diagnostic.CA1861.severity = none
+dotnet_diagnostic.CA1873.severity = none
+# Short parameter names in framework overrides are deliberate.
+dotnet_diagnostic.CA1725.severity = none
+
+[tests/**.cs]
+# Test names use underscores.
+dotnet_diagnostic.CA1707.severity = none
