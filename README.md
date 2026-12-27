@@ -93,3 +93,7 @@ See [docs/known-limitations.md](docs/known-limitations.md). Most important: no l
 
 ## Documentation
 [architecture](docs/architecture.md) · [API](docs/api.md) · [anomaly detection](docs/anomaly-detection.md) · [incidents](docs/incident-management.md) · [copilot](docs/copilot.md) · [openTCS status](docs/openTCS-integration.md) · [assumptions](docs/assumptions.md) · [progress](docs/progress.md) · [demo script](docs/demo-script.md)
+
+
+## Licence
+[MIT](LICENSE). See [CONTRIBUTING](CONTRIBUTING.md) and [SECURITY](SECURITY.md).
