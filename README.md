@@ -96,4 +96,4 @@ See [docs/known-limitations.md](docs/known-limitations.md). Most important: no l
 
 
 ## Licence
-[MIT](LICENSE). See [CONTRIBUTING](CONTRIBUTING.md) and [SECURITY](SECURITY.md).
+[MIT](LICENSE), with [third-party notices](THIRD-PARTY-NOTICES.md). Not affiliated with openTCS. See [CONTRIBUTING](CONTRIBUTING.md) and [SECURITY](SECURITY.md).
