@@ -25,6 +25,17 @@ Details: [docs/architecture.md](docs/architecture.md).
 | Incidents | Lifecycle OPEN, ACKNOWLEDGED, INVESTIGATING, RESOLVED, CLOSED; timeline, evidence, comments |
 | AI Assistant | Ask about an incident, one vehicle or the fleet; answers cite retrieved records |
 
+## Fault Replay
+One of five warehouse vehicles is developing a fault. Can you find it? Fault Replay is a 60-second recording of simulated
+readings that you can play, pause, look back through and investigate in the browser. It needs no database, model or login.
+```powershell
+cd replay
+node build.mjs                                                     # Node 24; copies the page to replay/.preview
+python -m http.server 8080 --bind 127.0.0.1 --directory .preview   # Ctrl+C stops it
+```
+Open **http://127.0.0.1:8080/OpsPilot-AI/**. It is a browser copy of the alert and incident rules, tested against the same
+expected results as the C# and Python code. What it leaves out: [docs/replay.md](docs/replay.md).
+
 ## Prerequisites (Windows)
 - .NET 10 SDK, Python 3.10+, PostgreSQL 16+ (tested with 18), [Ollama](https://ollama.com) (tested with 0.23).
 - About 3 GB of free RAM and a few GB of disk for the model. **Plug the laptop into power and close heavy apps before using the AI**: it runs on the CPU.
@@ -73,8 +84,10 @@ Full 5-minute script: [docs/demo-script.md](docs/demo-script.md).
 
 ## Tests (all were executed; results are in docs/progress.md)
 ```powershell
-dotnet test                                                        # 139 .NET tests
-cd python-ai; .\.venv\Scripts\python.exe -m pytest                 # 84 Python tests (no Ollama needed)
+dotnet test                                                        # 173 .NET tests
+cd python-ai; .\.venv\Scripts\python.exe -m pytest                 # 101 Python tests (no Ollama needed)
+cd ../replay; npm ci; npm test                                    # 31 replay tests
+npx playwright install chromium; npm run test:browser              # 12 browser tests
 ```
 
 ## Resetting demo data
@@ -92,4 +105,4 @@ Equipment and SOP documents are kept; the app re-seeds anything missing when it 
 See [docs/known-limitations.md](docs/known-limitations.md). Most important: no live openTCS, no authentication (single-operator demo), synthetic data and simulation thresholds only, slow CPU-only AI, IsolationForest not implemented.
 
 ## Documentation
-[architecture](docs/architecture.md) · [API](docs/api.md) · [anomaly detection](docs/anomaly-detection.md) · [incidents](docs/incident-management.md) · [copilot](docs/copilot.md) · [openTCS status](docs/openTCS-integration.md) · [assumptions](docs/assumptions.md) · [progress](docs/progress.md) · [demo script](docs/demo-script.md)
+[architecture](docs/architecture.md) · [API](docs/api.md) · [anomaly detection](docs/anomaly-detection.md) · [incidents](docs/incident-management.md) · [copilot](docs/copilot.md) · [openTCS status](docs/openTCS-integration.md) · [Fault Replay](docs/replay.md) · [assumptions](docs/assumptions.md) · [progress](docs/progress.md) · [demo script](docs/demo-script.md)

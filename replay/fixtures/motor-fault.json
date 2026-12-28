@@ -1,0 +1,107 @@
+{
+  "$schema": "../schema.json",
+  "version": 1,
+  "id": "motor-fault",
+  "title": "Developing fault",
+  "simulated": true,
+  "stepSeconds": 5,
+  "durationSeconds": 60,
+  "units": { "motorTemperatureC": "C", "stopRetryCount": "stops/retries" },
+  "vehicles": [
+    {
+      "id": "AMR-001",
+      "location": "storage-a",
+      "samples": [
+        {"id": "AMR-001-S00", "second": 0, "motorTemperatureC": 51, "stopRetryCount": 0},
+        {"id": "AMR-001-S01", "second": 5, "motorTemperatureC": 51, "stopRetryCount": 0},
+        {"id": "AMR-001-S02", "second": 10, "motorTemperatureC": 51, "stopRetryCount": 0},
+        {"id": "AMR-001-S03", "second": 15, "motorTemperatureC": 51, "stopRetryCount": 0},
+        {"id": "AMR-001-S04", "second": 20, "motorTemperatureC": 51, "stopRetryCount": 0},
+        {"id": "AMR-001-S05", "second": 25, "motorTemperatureC": 51, "stopRetryCount": 0},
+        {"id": "AMR-001-S06", "second": 30, "motorTemperatureC": 51, "stopRetryCount": 0},
+        {"id": "AMR-001-S07", "second": 35, "motorTemperatureC": 51, "stopRetryCount": 0},
+        {"id": "AMR-001-S08", "second": 40, "motorTemperatureC": 51, "stopRetryCount": 0},
+        {"id": "AMR-001-S09", "second": 45, "motorTemperatureC": 51, "stopRetryCount": 0},
+        {"id": "AMR-001-S10", "second": 50, "motorTemperatureC": 51, "stopRetryCount": 0},
+        {"id": "AMR-001-S11", "second": 55, "motorTemperatureC": 51, "stopRetryCount": 0},
+        {"id": "AMR-001-S12", "second": 60, "motorTemperatureC": 51, "stopRetryCount": 0}
+      ]
+    },
+    {
+      "id": "AMR-002",
+      "location": "picking",
+      "samples": [
+        {"id": "AMR-002-S00", "second": 0, "motorTemperatureC": 54, "stopRetryCount": 0},
+        {"id": "AMR-002-S01", "second": 5, "motorTemperatureC": 54, "stopRetryCount": 0},
+        {"id": "AMR-002-S02", "second": 10, "motorTemperatureC": 54, "stopRetryCount": 0},
+        {"id": "AMR-002-S03", "second": 15, "motorTemperatureC": 54, "stopRetryCount": 0},
+        {"id": "AMR-002-S04", "second": 20, "motorTemperatureC": 54, "stopRetryCount": 0},
+        {"id": "AMR-002-S05", "second": 25, "motorTemperatureC": 54, "stopRetryCount": 0},
+        {"id": "AMR-002-S06", "second": 30, "motorTemperatureC": 54, "stopRetryCount": 0},
+        {"id": "AMR-002-S07", "second": 35, "motorTemperatureC": 54, "stopRetryCount": 0},
+        {"id": "AMR-002-S08", "second": 40, "motorTemperatureC": 54, "stopRetryCount": 0},
+        {"id": "AMR-002-S09", "second": 45, "motorTemperatureC": 54, "stopRetryCount": 0},
+        {"id": "AMR-002-S10", "second": 50, "motorTemperatureC": 54, "stopRetryCount": 0},
+        {"id": "AMR-002-S11", "second": 55, "motorTemperatureC": 54, "stopRetryCount": 0},
+        {"id": "AMR-002-S12", "second": 60, "motorTemperatureC": 54, "stopRetryCount": 0}
+      ]
+    },
+    {
+      "id": "AMR-003",
+      "location": "packing",
+      "samples": [
+        {"id": "AMR-003-S00", "second": 0, "motorTemperatureC": 53, "stopRetryCount": 0},
+        {"id": "AMR-003-S01", "second": 5, "motorTemperatureC": 53, "stopRetryCount": 0},
+        {"id": "AMR-003-S02", "second": 10, "motorTemperatureC": 53, "stopRetryCount": 0},
+        {"id": "AMR-003-S03", "second": 15, "motorTemperatureC": 53, "stopRetryCount": 0},
+        {"id": "AMR-003-S04", "second": 20, "motorTemperatureC": 53, "stopRetryCount": 0},
+        {"id": "AMR-003-S05", "second": 25, "motorTemperatureC": 53, "stopRetryCount": 0},
+        {"id": "AMR-003-S06", "second": 30, "motorTemperatureC": 53, "stopRetryCount": 0},
+        {"id": "AMR-003-S07", "second": 35, "motorTemperatureC": 53, "stopRetryCount": 0},
+        {"id": "AMR-003-S08", "second": 40, "motorTemperatureC": 53, "stopRetryCount": 0},
+        {"id": "AMR-003-S09", "second": 45, "motorTemperatureC": 53, "stopRetryCount": 0},
+        {"id": "AMR-003-S10", "second": 50, "motorTemperatureC": 53, "stopRetryCount": 0},
+        {"id": "AMR-003-S11", "second": 55, "motorTemperatureC": 53, "stopRetryCount": 0},
+        {"id": "AMR-003-S12", "second": 60, "motorTemperatureC": 53, "stopRetryCount": 0}
+      ]
+    },
+    {
+      "id": "AMR-004",
+      "location": "storage-b",
+      "samples": [
+        {"id": "AMR-004-S00", "second": 0, "motorTemperatureC": 56, "stopRetryCount": 0},
+        {"id": "AMR-004-S01", "second": 5, "motorTemperatureC": 61, "stopRetryCount": 0},
+        {"id": "AMR-004-S02", "second": 10, "motorTemperatureC": 66, "stopRetryCount": 0},
+        {"id": "AMR-004-S03", "second": 15, "motorTemperatureC": 72, "stopRetryCount": 0},
+        {"id": "AMR-004-S04", "second": 20, "motorTemperatureC": 87, "stopRetryCount": 0},
+        {"id": "AMR-004-S05", "second": 25, "motorTemperatureC": 88, "stopRetryCount": 4},
+        {"id": "AMR-004-S06", "second": 30, "motorTemperatureC": 86, "stopRetryCount": 2},
+        {"id": "AMR-004-S07", "second": 35, "motorTemperatureC": 82, "stopRetryCount": 1},
+        {"id": "AMR-004-S08", "second": 40, "motorTemperatureC": 79, "stopRetryCount": 0},
+        {"id": "AMR-004-S09", "second": 45, "motorTemperatureC": 72, "stopRetryCount": 0},
+        {"id": "AMR-004-S10", "second": 50, "motorTemperatureC": 61, "stopRetryCount": 0},
+        {"id": "AMR-004-S11", "second": 55, "motorTemperatureC": 58, "stopRetryCount": 0},
+        {"id": "AMR-004-S12", "second": 60, "motorTemperatureC": 56, "stopRetryCount": 0}
+      ]
+    },
+    {
+      "id": "AMR-005",
+      "location": "charging",
+      "samples": [
+        {"id": "AMR-005-S00", "second": 0, "motorTemperatureC": 55, "stopRetryCount": 0},
+        {"id": "AMR-005-S01", "second": 5, "motorTemperatureC": 55, "stopRetryCount": 0},
+        {"id": "AMR-005-S02", "second": 10, "motorTemperatureC": 55, "stopRetryCount": 0},
+        {"id": "AMR-005-S03", "second": 15, "motorTemperatureC": 55, "stopRetryCount": 0},
+        {"id": "AMR-005-S04", "second": 20, "motorTemperatureC": 55, "stopRetryCount": 0},
+        {"id": "AMR-005-S05", "second": 25, "motorTemperatureC": 55, "stopRetryCount": 0},
+        {"id": "AMR-005-S06", "second": 30, "motorTemperatureC": 55, "stopRetryCount": 0},
+        {"id": "AMR-005-S07", "second": 35, "motorTemperatureC": 55, "stopRetryCount": 0},
+        {"id": "AMR-005-S08", "second": 40, "motorTemperatureC": 55, "stopRetryCount": 0},
+        {"id": "AMR-005-S09", "second": 45, "motorTemperatureC": 55, "stopRetryCount": 0},
+        {"id": "AMR-005-S10", "second": 50, "motorTemperatureC": 55, "stopRetryCount": 0},
+        {"id": "AMR-005-S11", "second": 55, "motorTemperatureC": 55, "stopRetryCount": 0},
+        {"id": "AMR-005-S12", "second": 60, "motorTemperatureC": 55, "stopRetryCount": 0}
+      ]
+    }
+  ]
+}

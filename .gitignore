@@ -9,3 +9,6 @@ __pycache__/
 *.err
 .pytest_cache/
 .ruff_cache/
+replay/node_modules/
+replay/.preview/
+replay/test-results/

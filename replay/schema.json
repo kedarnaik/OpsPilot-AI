@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OpsPilot Fault Replay fixture",
+  "description": "Synthetic readings only. src/fixture.js also checks rules JSON Schema cannot express: unique IDs, sample order and equal timelines.",
+  "type": "object",
+  "required": ["version", "id", "title", "simulated", "stepSeconds", "durationSeconds", "units", "vehicles"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "const": 1 },
+    "id": { "type": "string", "minLength": 1 },
+    "title": { "type": "string", "minLength": 1 },
+    "simulated": { "const": true },
+    "stepSeconds": { "type": "integer", "minimum": 1 },
+    "durationSeconds": { "type": "integer", "minimum": 1 },
+    "units": {
+      "type": "object",
+      "required": ["motorTemperatureC", "stopRetryCount"],
+      "properties": {
+        "motorTemperatureC": { "const": "C" },
+        "stopRetryCount": { "const": "stops/retries" }
+      },
+      "additionalProperties": false
+    },
+    "vehicles": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "location", "samples"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^AMR-[0-9]{3}$" },
+          "location": { "enum": ["receiving", "storage-a", "storage-b", "picking", "packing", "dispatch", "charging"] },
+          "samples": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["id", "second", "motorTemperatureC", "stopRetryCount"],
+              "properties": {
+                "id": { "type": "string", "minLength": 1 },
+                "second": { "type": "integer", "minimum": 0 },
+                "motorTemperatureC": { "description": "null means no reading, which is not the same as 0.", "type": ["number", "null"], "minimum": -20, "maximum": 200 },
+                "stopRetryCount": { "description": "null means no reading, which is not the same as 0.", "type": ["integer", "null"], "minimum": 0, "maximum": 1000 }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

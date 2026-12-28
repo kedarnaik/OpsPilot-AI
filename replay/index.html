@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+  <title>Fault Replay - OpsPilot AI</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="src/app.js"></script>
+</head>
+<body>
+<header>
+  <span class="brand">OpsPilot <span>AI</span></span>
+  <span>Fault Replay</span>
+  <strong class="badge">Simulated data</strong>
+</header>
+<main>
+  <section class="intro">
+    <h1>One of five warehouse vehicles is developing a fault. Can you find it?</h1>
+    <p>Watch the readings, follow the evidence and handle the incident. The recording lasts <span id="length">60</span> seconds at normal speed. Pause whenever you like and take as long as you need.</p>
+  </section>
+
+  <noscript><p class="notice error">Fault Replay needs JavaScript.</p></noscript>
+  <div id="error" class="notice error" role="alert" hidden>
+    <p id="errorText"></p>
+    <button id="retry" type="button">Try again</button>
+  </div>
+
+  <div id="replay" hidden>
+    <section class="panel controls" aria-label="Playback">
+      <div class="row">
+        <button id="play" type="button" class="primary">Start fault replay</button>
+        <button id="step" type="button">Step</button>
+        <button id="reset" type="button">Reset</button>
+        <label>Speed
+          <select id="speed"><option value="1">1×</option><option value="2">2×</option><option value="5">5×</option></select>
+        </label>
+        <label>Scenario
+          <select id="scenario"><option value="motor-fault">Developing fault</option><option value="alert-storm">Alert storm</option></select>
+        </label>
+      </div>
+      <div class="row">
+        <output id="time" class="time">00:00</output>
+        <label class="grow"><span class="sr">Look back through the recording</span><input id="scrub" type="range" min="0" value="0"></label>
+        <span id="end" class="muted"></span>
+      </div>
+      <div id="past" class="notice" hidden>
+        <span>You are looking at <strong id="pastTime"></strong>. This view is read-only and your work is kept.</span>
+        <button id="latest" type="button">Return to latest</button>
+      </div>
+      <p id="guide" role="status"></p>
+    </section>
+
+    <div class="grid">
+      <section class="panel" aria-labelledby="fleetTitle">
+        <h2 id="fleetTitle">Warehouse</h2>
+        <div id="map"></div>
+        <ul id="vehicles" class="vehicles" aria-label="Vehicles"></ul>
+      </section>
+
+      <section class="panel" aria-labelledby="vehicleTitle">
+        <h2 id="vehicleTitle">Vehicle</h2>
+        <div id="vehicle"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="alertsTitle">
+        <h2 id="alertsTitle">Alerts and evidence</h2>
+        <div id="alerts"></div>
+        <div id="evidence" tabindex="-1"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="incidentTitle">
+        <h2 id="incidentTitle">Incident</h2>
+        <div id="incident"></div>
+        <form id="work" hidden>
+          <div class="row" id="actions" role="group" aria-label="Incident actions">
+            <button type="button" data-action="acknowledge">Acknowledge</button>
+            <button type="button" data-action="investigate">Start investigation</button>
+            <button type="button" data-action="resolve">Resolve</button>
+            <button type="button" data-action="close">Close</button>
+          </div>
+          <label>Your name (optional) <input id="actor" maxlength="64" autocomplete="off" placeholder="operator"></label>
+          <label>Comment or resolution note <textarea id="note" rows="3" maxlength="2000"></textarea></label>
+          <div class="row">
+            <button id="comment" type="submit">Add comment</button>
+            <button id="cite" type="button">Cite selected evidence</button>
+          </div>
+          <p class="muted">Notes stay in this tab. They are lost when you reset or close it, unless you download the report.</p>
+          <p id="workError" class="problem" role="alert"></p>
+        </form>
+        <div id="timeline"></div>
+      </section>
+    </div>
+
+    <section class="panel" aria-labelledby="aiTitle">
+      <h2 id="aiTitle">AI assistant: unavailable</h2>
+      <p>Everything here works without it. Alerts come from fixed rules, not from a model. The full OpsPilot AI app can optionally use a local Ollama model to answer questions from stored evidence. This replay contains no model and shows no made-up answers.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="whatIfTitle">
+      <h2 id="whatIfTitle">Would an earlier warning have helped?</h2>
+      <p id="whatIfLocked">Finish the recording to compare the original 70°C warning with a 65°C warning on the same readings.</p>
+      <div id="whatIf" hidden>
+        <fieldset class="switch">
+          <legend>Temperature warning limit</legend>
+          <label><input type="radio" name="limit" value="70" checked> 70°C (original)</label>
+          <label><input type="radio" name="limit" value="65"> 65°C (alternative)</label>
+        </fieldset>
+        <div id="whatIfChart"></div>
+        <p id="takeaway" class="takeaway" role="status"></p>
+        <div id="whatIfTable" class="scroll"></div>
+        <p class="muted">Both runs use the same recorded readings, the same 85°C critical limit and no operator actions, so the incident stays active throughout. This compares alert timing only. All limits are simulation assumptions.</p>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="reportTitle">
+      <h2 id="reportTitle">Incident report</h2>
+      <div id="report"></div>
+      <button id="download" type="button" hidden>Download report (JSON)</button>
+    </section>
+  </div>
+</main>
+
+<dialog id="confirm" aria-labelledby="confirmText">
+  <form method="dialog">
+    <p id="confirmText">This starts a fresh run. Your notes have not been downloaded and will be lost.</p>
+    <div class="row">
+      <button value="cancel">Keep my work</button>
+      <button value="discard" class="danger">Discard and continue</button>
+    </div>
+  </form>
+</dialog>
+</body>
+</html>
