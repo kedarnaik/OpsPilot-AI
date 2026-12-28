@@ -10,7 +10,7 @@ Safety design:
 import json
 import os
 import re
-from typing import Callable
+from collections.abc import Callable
 
 import httpx
 from pydantic import BaseModel, Field, ValidationError

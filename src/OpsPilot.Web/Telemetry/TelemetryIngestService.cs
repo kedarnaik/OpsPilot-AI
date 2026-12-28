@@ -19,7 +19,7 @@ public class TelemetryIngestService(OpsPilotDbContext db, TimeProvider clock)
 
         var rows = BuildRows(equipment.Id, r);
         db.TelemetryEvents.AddRange(rows);
-        TelemetryValidator.TryParseStatus(r.OperationalStatus, out var status);
+        _ = TelemetryValidator.TryParseStatus(r.OperationalStatus, out var status);
         equipment.OperationalStatus = status;
         equipment.TelemetrySource = r.Source!;
         await db.SaveChangesAsync(ct);

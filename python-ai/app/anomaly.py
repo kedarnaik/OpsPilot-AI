@@ -5,9 +5,8 @@ are not derived from real equipment data. No machine learning and no confidence 
 """
 from dataclasses import dataclass
 from statistics import mean, pstdev
-from typing import Optional
 
-from .schemas import AnomalyResult, EvaluateRequest, EvaluateResponse, METRICS, Reading
+from .schemas import METRICS, AnomalyResult, EvaluateRequest, EvaluateResponse, Reading
 
 DETECTOR_VERSION = "stage-a-1"
 NOTE = (
@@ -80,7 +79,7 @@ def _threshold_results(reading: Reading, t: Thresholds) -> list[AnomalyResult]:
     return out
 
 
-def _repeated_delay(reading: Reading, history: list, t: Thresholds) -> Optional[AnomalyResult]:
+def _repeated_delay(reading: Reading, history: list, t: Thresholds) -> AnomalyResult | None:
     current = reading.task_duration_seconds
     if current is None:
         return None
@@ -99,7 +98,7 @@ def _repeated_delay(reading: Reading, history: list, t: Thresholds) -> Optional[
                      f"(repeated delays; current {current:g} s). Limit is a simulation assumption."))
 
 
-def _baseline_result(metric: str, reading: Reading, history: list, t: Thresholds) -> Optional[AnomalyResult]:
+def _baseline_result(metric: str, reading: Reading, history: list, t: Thresholds) -> AnomalyResult | None:
     value = reading.get(metric)
     if value is None:
         return None

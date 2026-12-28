@@ -1,7 +1,7 @@
 """Request/response contracts for the anomaly service (JSON uses camelCase)."""
 import math
 from datetime import datetime
-from typing import Literal, Optional
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from pydantic.alias_generators import to_camel
@@ -31,11 +31,11 @@ class CamelModel(BaseModel):
 class Reading(CamelModel):
     """One telemetry sample. Any metric may be missing (None); present values must be finite and plausible."""
 
-    motor_temperature_c: Optional[float] = None
-    battery_percent: Optional[float] = None
-    vibration_index: Optional[float] = None
-    task_duration_seconds: Optional[float] = None
-    stop_retry_count: Optional[float] = None
+    motor_temperature_c: float | None = None
+    battery_percent: float | None = None
+    vibration_index: float | None = None
+    task_duration_seconds: float | None = None
+    stop_retry_count: float | None = None
 
     @field_validator("*")
     @classmethod
@@ -49,7 +49,7 @@ class Reading(CamelModel):
             raise ValueError(f"must be between {lo} and {hi}")
         return v
 
-    def get(self, metric: str) -> Optional[float]:
+    def get(self, metric: str) -> float | None:
         return getattr(self, _snake(metric))
 
 
@@ -61,12 +61,12 @@ def _snake(name: str) -> str:
 
 
 class HistoricalReading(Reading):
-    timestamp_utc: Optional[datetime] = None
+    timestamp_utc: datetime | None = None
 
 
 class EvaluateRequest(CamelModel):
     equipment_id: str = Field(min_length=1, max_length=64)
-    timestamp_utc: Optional[datetime] = None
+    timestamp_utc: datetime | None = None
     reading: Reading
     # Prior readings, oldest first, NOT including `reading`. Used for the rolling baseline and delay checks.
     history: list[HistoricalReading] = Field(default_factory=list, max_length=200)
@@ -81,15 +81,15 @@ class AnomalyResult(CamelModel):
     observed_value: float
     method: Method
     severity: Severity
-    threshold_value: Optional[float] = None
-    baseline_value: Optional[float] = None
-    deviation: Optional[float] = Field(default=None, description="Z-score for rolling-baseline results")
+    threshold_value: float | None = None
+    baseline_value: float | None = None
+    deviation: float | None = Field(default=None, description="Z-score for rolling-baseline results")
     explanation: str
 
 
 class EvaluateResponse(CamelModel):
     equipment_id: str
-    timestamp_utc: Optional[datetime] = None
+    timestamp_utc: datetime | None = None
     is_anomaly: bool
     results: list[AnomalyResult]
     evaluated_metrics: list[str]
@@ -107,8 +107,8 @@ class EvidenceItem(CamelModel):
 
 class CopilotRequest(CamelModel):
     question: str = Field(min_length=1, max_length=500)
-    equipment_id: Optional[str] = Field(default=None, max_length=64)
-    incident_id: Optional[int] = None
+    equipment_id: str | None = Field(default=None, max_length=64)
+    incident_id: int | None = None
     evidence: list[EvidenceItem] = Field(default_factory=list, max_length=60)
 
 

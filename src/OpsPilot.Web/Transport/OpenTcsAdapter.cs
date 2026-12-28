@@ -29,7 +29,7 @@ public class OpenTcsOptions
 /// POST /login, GET /kernel/version, GET /vehicles (name, state.state, currentPosition), GET /transportOrders
 /// (name, state, processingVehicle). Sends no commands.
 /// </summary>
-public class OpenTcsAdapter : ITransportSystemAdapter
+public sealed class OpenTcsAdapter : ITransportSystemAdapter, IDisposable
 {
     public const string SourceName = "opentcs";
 
@@ -45,6 +45,8 @@ public class OpenTcsAdapter : ITransportSystemAdapter
         _opt = opt.Value;
         _log = log;
     }
+
+    public void Dispose() => _loginLock.Dispose();
 
     public AdapterMode Mode => AdapterMode.OpenTcs;
 

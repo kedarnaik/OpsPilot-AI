@@ -83,7 +83,7 @@ def test_valid_answer_is_returned_with_structure_and_fixed_disclaimers():
 def test_missing_summary_with_details_is_shown_honestly_not_invented():
     a = copilot.ask(request(), generate=stub(good_answer(summary="")))
     assert a.summary.startswith("No summary was produced")
-    assert a.observations and any("did not write a summary" in l for l in a.limitations)
+    assert a.observations and any("did not write a summary" in item for item in a.limitations)
 
 
 def test_prompt_asks_for_single_ids_not_ranges():
@@ -93,7 +93,7 @@ def test_prompt_asks_for_single_ids_not_ranges():
 def test_invented_references_are_removed_and_reported():
     a = copilot.ask(request(), generate=stub(good_answer(evidenceReferences=["telemetry:101", "telemetry:99999", "incident:777", "sop:made-up"])))
     assert a.evidence_references == ["telemetry:101"]
-    assert any("3 evidence reference(s)" in l for l in a.limitations)
+    assert any("3 evidence reference(s)" in item for item in a.limitations)
 
 
 def test_duplicate_and_blank_references_are_collapsed():
