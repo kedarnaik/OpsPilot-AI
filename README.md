@@ -1,7 +1,9 @@
 # OpsPilot AI
 
-**Walkthrough:** a healthy fleet overview, then AMR-004 turns abnormal, an anomaly with its reason appears, an incident opens
-and is worked through its lifecycle, and the optional local AI answers from stored evidence. Run it yourself with the steps under "Try it".
+![Walkthrough: a healthy fleet, then AMR-004 turns abnormal, anomalies appear with their reasons, and an incident is acknowledged, investigated and commented on](docs/media/product-overview.gif)
+
+*Synthetic data, DEMO MODE transport, running locally. Waits are shortened. The optional local AI assistant is not shown.*
+Run it yourself with the steps under "Try it".
 
 A local-first portfolio demo: an operations dashboard for a small fleet of simulated warehouse vehicles, with telemetry,
 explainable anomaly detection, an incident workflow, and a read-only AI copilot that answers only from stored evidence.
