@@ -24,4 +24,9 @@
     <ProjectReference Include="..\..\src\OpsPilot.Web\OpsPilot.Web.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Contract files shared with the Python and JavaScript replay tests. -->
+    <Content Include="..\..\replay\fixtures\*.json;..\..\replay\tests\expected.json" Link="replay\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

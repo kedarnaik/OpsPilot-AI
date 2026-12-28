@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "description": "Test contract shared by the C# and JavaScript suites. Neither implementation reads it. Rejected actions leave the state unchanged. Resolve also needs a non-blank note.",
+  "transitions": [
+    {"from": "OPEN", "action": "acknowledge", "allowed": true, "next": "ACKNOWLEDGED"},
+    {"from": "OPEN", "action": "investigate", "allowed": false, "next": "OPEN"},
+    {"from": "OPEN", "action": "resolve", "allowed": false, "next": "OPEN"},
+    {"from": "OPEN", "action": "close", "allowed": false, "next": "OPEN"},
+    {"from": "ACKNOWLEDGED", "action": "acknowledge", "allowed": false, "next": "ACKNOWLEDGED"},
+    {"from": "ACKNOWLEDGED", "action": "investigate", "allowed": true, "next": "INVESTIGATING"},
+    {"from": "ACKNOWLEDGED", "action": "resolve", "allowed": false, "next": "ACKNOWLEDGED"},
+    {"from": "ACKNOWLEDGED", "action": "close", "allowed": false, "next": "ACKNOWLEDGED"},
+    {"from": "INVESTIGATING", "action": "acknowledge", "allowed": false, "next": "INVESTIGATING"},
+    {"from": "INVESTIGATING", "action": "investigate", "allowed": false, "next": "INVESTIGATING"},
+    {"from": "INVESTIGATING", "action": "resolve", "allowed": true, "next": "RESOLVED"},
+    {"from": "INVESTIGATING", "action": "close", "allowed": false, "next": "INVESTIGATING"},
+    {"from": "RESOLVED", "action": "acknowledge", "allowed": false, "next": "RESOLVED"},
+    {"from": "RESOLVED", "action": "investigate", "allowed": false, "next": "RESOLVED"},
+    {"from": "RESOLVED", "action": "resolve", "allowed": false, "next": "RESOLVED"},
+    {"from": "RESOLVED", "action": "close", "allowed": true, "next": "CLOSED"},
+    {"from": "CLOSED", "action": "acknowledge", "allowed": false, "next": "CLOSED"},
+    {"from": "CLOSED", "action": "investigate", "allowed": false, "next": "CLOSED"},
+    {"from": "CLOSED", "action": "resolve", "allowed": false, "next": "CLOSED"},
+    {"from": "CLOSED", "action": "close", "allowed": false, "next": "CLOSED"}
+  ],
+  "comments": [
+    {"from": "OPEN", "allowed": true},
+    {"from": "ACKNOWLEDGED", "allowed": true},
+    {"from": "INVESTIGATING", "allowed": true},
+    {"from": "RESOLVED", "allowed": true},
+    {"from": "CLOSED", "allowed": false}
+  ]
+}

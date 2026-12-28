@@ -1,0 +1,93 @@
+{
+  "description": "Reviewed results for AMR-004. Used by the Python, C# and JavaScript tests only; never shipped with the replay.",
+  "vehicle": "AMR-004",
+  "runs": [
+    {
+      "fixture": "motor-fault",
+      "warningC": 70,
+      "firstWarningS": 15,
+      "firstCriticalS": 20,
+      "qualifyingEvaluations": 7,
+      "incidentsOpened": 1,
+      "peakSeverity": "CRITICAL",
+      "storedEvidence": [
+        {"second": 15, "metric": "motorTemperatureC", "severity": "WARNING"},
+        {"second": 20, "metric": "motorTemperatureC", "severity": "CRITICAL"},
+        {"second": 25, "metric": "stopRetryCount", "severity": "WARNING"}
+      ],
+      "detections": [
+        {"second": 15, "metric": "motorTemperatureC", "severity": "WARNING", "value": 72, "limit": 70},
+        {"second": 20, "metric": "motorTemperatureC", "severity": "CRITICAL", "value": 87, "limit": 85},
+        {"second": 25, "metric": "motorTemperatureC", "severity": "CRITICAL", "value": 88, "limit": 85},
+        {"second": 25, "metric": "stopRetryCount", "severity": "WARNING", "value": 4, "limit": 3},
+        {"second": 30, "metric": "motorTemperatureC", "severity": "CRITICAL", "value": 86, "limit": 85},
+        {"second": 35, "metric": "motorTemperatureC", "severity": "WARNING", "value": 82, "limit": 70},
+        {"second": 40, "metric": "motorTemperatureC", "severity": "WARNING", "value": 79, "limit": 70},
+        {"second": 45, "metric": "motorTemperatureC", "severity": "WARNING", "value": 72, "limit": 70}
+      ]
+    },
+    {
+      "fixture": "motor-fault",
+      "warningC": 65,
+      "firstWarningS": 10,
+      "firstCriticalS": 20,
+      "qualifyingEvaluations": 8,
+      "incidentsOpened": 1,
+      "peakSeverity": "CRITICAL",
+      "storedEvidence": [
+        {"second": 10, "metric": "motorTemperatureC", "severity": "WARNING"},
+        {"second": 20, "metric": "motorTemperatureC", "severity": "CRITICAL"},
+        {"second": 25, "metric": "stopRetryCount", "severity": "WARNING"}
+      ],
+      "detections": [
+        {"second": 10, "metric": "motorTemperatureC", "severity": "WARNING", "value": 66, "limit": 65},
+        {"second": 15, "metric": "motorTemperatureC", "severity": "WARNING", "value": 72, "limit": 65},
+        {"second": 20, "metric": "motorTemperatureC", "severity": "CRITICAL", "value": 87, "limit": 85},
+        {"second": 25, "metric": "motorTemperatureC", "severity": "CRITICAL", "value": 88, "limit": 85},
+        {"second": 25, "metric": "stopRetryCount", "severity": "WARNING", "value": 4, "limit": 3},
+        {"second": 30, "metric": "motorTemperatureC", "severity": "CRITICAL", "value": 86, "limit": 85},
+        {"second": 35, "metric": "motorTemperatureC", "severity": "WARNING", "value": 82, "limit": 65},
+        {"second": 40, "metric": "motorTemperatureC", "severity": "WARNING", "value": 79, "limit": 65},
+        {"second": 45, "metric": "motorTemperatureC", "severity": "WARNING", "value": 72, "limit": 65}
+      ]
+    },
+    {
+      "fixture": "alert-storm",
+      "warningC": 70,
+      "firstWarningS": 5,
+      "firstCriticalS": null,
+      "qualifyingEvaluations": 4,
+      "incidentsOpened": 1,
+      "peakSeverity": "WARNING",
+      "storedEvidence": [
+        {"second": 5, "metric": "motorTemperatureC", "severity": "WARNING"},
+        {"second": 20, "metric": "stopRetryCount", "severity": "WARNING"}
+      ],
+      "detections": [
+        {"second": 5, "metric": "motorTemperatureC", "severity": "WARNING", "value": 72, "limit": 70},
+        {"second": 10, "metric": "motorTemperatureC", "severity": "WARNING", "value": 73, "limit": 70},
+        {"second": 15, "metric": "motorTemperatureC", "severity": "WARNING", "value": 74, "limit": 70},
+        {"second": 20, "metric": "stopRetryCount", "severity": "WARNING", "value": 4, "limit": 3}
+      ]
+    },
+    {
+      "fixture": "alert-storm",
+      "warningC": 65,
+      "firstWarningS": 5,
+      "firstCriticalS": null,
+      "qualifyingEvaluations": 4,
+      "incidentsOpened": 1,
+      "peakSeverity": "WARNING",
+      "storedEvidence": [
+        {"second": 5, "metric": "motorTemperatureC", "severity": "WARNING"},
+        {"second": 20, "metric": "stopRetryCount", "severity": "WARNING"}
+      ],
+      "detections": [
+        {"second": 5, "metric": "motorTemperatureC", "severity": "WARNING", "value": 72, "limit": 65},
+        {"second": 10, "metric": "motorTemperatureC", "severity": "WARNING", "value": 73, "limit": 65},
+        {"second": 15, "metric": "motorTemperatureC", "severity": "WARNING", "value": 74, "limit": 65},
+        {"second": 20, "metric": "stopRetryCount", "severity": "WARNING", "value": 4, "limit": 3}
+      ]
+    }
+  ]
+}
