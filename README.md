@@ -106,5 +106,12 @@ Equipment and SOP documents are kept; the app re-seeds anything missing when it 
 ## Known limitations
 See [docs/known-limitations.md](docs/known-limitations.md). Most important: no live openTCS, no authentication (single-operator demo), synthetic data and simulation thresholds only, slow CPU-only AI, IsolationForest not implemented.
 
+## Independence and third-party code
+OpsPilot AI is an independent demonstration of warehouse monitoring and incident management. All equipment and telemetry are simulated.
+It includes an adapter written for the openTCS web API, which has not yet been tested against a live system. OpsPilot AI is not
+affiliated with or endorsed by Fraunhofer IML or the openTCS project.
+
+Bundled libraries and their licences: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
 ## Documentation
 [architecture](docs/architecture.md) · [API](docs/api.md) · [anomaly detection](docs/anomaly-detection.md) · [incidents](docs/incident-management.md) · [copilot](docs/copilot.md) · [openTCS status](docs/openTCS-integration.md) · [Fault Replay](docs/replay.md) · [assumptions](docs/assumptions.md) · [progress](docs/progress.md) · [demo script](docs/demo-script.md)
