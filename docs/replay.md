@@ -6,6 +6,14 @@ model, login or analytics, and makes no requests outside its own folder. Notes s
 ## Run it
 See [the README](../README.md#fault-replay). Opening `index.html` as a file does not work, because browsers block modules there.
 
+## Publish it
+The `publish-replay` workflow puts only the built page on GitHub Pages. It runs only when started by hand on `main`, and tests the page first.
+1. In **Settings > Pages**, set the source to **GitHub Actions** (once).
+2. In **Actions > publish-replay**, choose **Run workflow** on `main`.
+3. Open the URL shown by the `deploy` job and check it before linking to it.
+
+To take the page down, choose **Unpublish site** in **Settings > Pages**.
+
 ## Scenarios
 | Scenario | What happens on AMR-004 | Result at the 70°C warning |
 |---|---|---|
